@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-royal-purple: #7936B5;
   --color-deep-purple: #35145F;
@@ -25,6 +27,11 @@
 :root {
   --background: #FFF5E6;
   --foreground: #261638;
+}
+
+.dark {
+  --background: #261638;
+  --foreground: #FFF5E6;
 }
 
 body {

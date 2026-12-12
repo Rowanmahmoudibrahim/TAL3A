@@ -1,6 +1,7 @@
 import { Bricolage_Grotesque, Aref_Ruqaa, Cairo } from "next/font/google";
 import "./globals.css";
 import Navbar from "../components/layout/Navbar";
+import ThemeProvider from "../components/layout/ThemeProvider";
 
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
@@ -27,11 +28,14 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${bricolage.variable} ${arefRuqaa.variable} ${cairo.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Navbar />
-        {children}
+        <ThemeProvider>
+          <Navbar />
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );
