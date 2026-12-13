@@ -1,0 +1,43 @@
+.uiverse-button {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 3rem;
+  padding: 0 2rem;
+  border-radius: 1.5rem;
+  background: var(--color-royal-purple);
+  color: var(--color-cream);
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.uiverse-button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-sunny-gold);
+  transition: all 0.475s;
+}
+
+.uiverse-button:hover::before {
+  transform: scaleX(1);
+}
+
+.uiverse-button .button-content {
+  position: relative;
+  z-index: 1;
+}
+
+.uiverse-button:hover {
+  color: var(--color-dark-plum);
+}

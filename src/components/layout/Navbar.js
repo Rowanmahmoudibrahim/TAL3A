@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import ThemeToggle from "./ThemeToggle";
+import LoginButton from "../ui/LoginButton";
 
 const links = [
   { href: "/", label: "Home" },
@@ -35,12 +36,8 @@ export default function Navbar() {
 
         <div className="flex items-center gap-3">
           <ThemeToggle />
-          <Link
-            href="/login"
-            className="rounded-button bg-royal-purple px-5 py-2 font-body font-semibold text-cream transition hover:bg-deep-purple"
-          >
-            Login
-          </Link>
+          <LoginButton />
+        
         </div>
       </nav>
     </header>

@@ -1,6 +1,7 @@
 import { Bricolage_Grotesque, Aref_Ruqaa, Cairo } from "next/font/google";
 import "./globals.css";
 import Navbar from "../components/layout/Navbar";
+import Footer from "../components/layout/Footer";
 import ThemeProvider from "../components/layout/ThemeProvider";
 
 const bricolage = Bricolage_Grotesque({
@@ -34,7 +35,8 @@ export default function RootLayout({ children }) {
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
           <Navbar />
-          {children}
+          <main className="flex-1">{children}</main>
+          <Footer />
         </ThemeProvider>
       </body>
     </html>
