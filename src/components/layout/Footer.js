@@ -5,6 +5,7 @@ import ExploreButton from "../ui/ExploreButton";
 const socials = [
   {
     label: "Instagram",
+    href: "https://www.instagram.com/",
     icon: (
       <>
         <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -15,6 +16,7 @@ const socials = [
   },
   {
     label: "Facebook",
+    href: "https://www.facebook.com/",
     icon: (
       <path
         d="M14 8h2.5V4.5H14a4 4 0 0 0-4 4V11H7.5v3.5H10V21h3.5v-6.5H16L16.5 11h-3V8.8a.8.8 0 0 1 .5-.8z"
@@ -25,10 +27,12 @@ const socials = [
   },
   {
     label: "X",
+    href: "https://x.com/",
     icon: <path d="M6 6l12 12M18 6L6 18" />,
   },
   {
     label: "YouTube",
+    href: "https://www.youtube.com/",
     icon: (
       <>
         <rect
@@ -129,7 +133,7 @@ export default function Footer() {
           className="md:-mt-[80px] md:-ml-[-50px] md:justify-self-start"
         >
           <Image
-            src="/logo.png"
+            src="/final-logoo.png"
             alt="Tal3a"
             width={512}
             height={479}
@@ -153,7 +157,9 @@ export default function Footer() {
           {socials.map((s) => (
             <a
               key={s.label}
-              href="#"
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label={s.label}
               className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-[#f6e7fc] text-[#3f1769] ring-[3px] ring-[#2d1358]/70 transition hover:scale-110"
             >
