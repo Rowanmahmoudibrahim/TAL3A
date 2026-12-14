@@ -1,0 +1,51 @@
+"use client";
+import Link from "next/link";
+
+export const card = "rounded-card border border-royal-purple/10 bg-white shadow-card dark:border-cream/10 dark:bg-deep-purple";
+export const soft = "rounded-button border border-royal-purple/10 bg-cream dark:border-cream/10 dark:bg-dark-plum";
+export const field = `${soft} w-full px-3 py-2 text-sm`;
+const base = "inline-flex cursor-pointer items-center justify-center gap-2 rounded-button px-5 py-2 text-sm font-bold transition hover:-translate-y-0.5";
+export const btn = {
+  purple: `${base} bg-royal-purple text-white`,
+  gold: `${base} bg-sunny-gold text-dark-plum`,
+  line: `${base} border border-royal-purple text-royal-purple dark:border-cream/50 dark:text-cream`,
+};
+export const accent = "text-royal-purple dark:text-sunny-gold";
+export const TYPES = { solo: "Solo", group: "Group", sadrod: "Sad Rad" };
+
+export const formatDate = (d) => {
+  const date = new Date(d);
+  return d && !Number.isNaN(date.getTime())
+    ? date.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric", timeZone: "UTC" })
+    : "";
+};
+
+export function Page({ children, narrow }) {
+  return <div className={`mx-auto w-full px-4 py-10 sm:px-6 ${narrow ? "max-w-2xl" : "max-w-6xl"}`}>{children}</div>;
+}
+export const Loading = () => <Page><p role="status">Loading your tal3as…</p></Page>;
+export const Back = ({ href = "/profile", children = "Back to Profile" }) => (
+  <Link href={href} className={`mb-6 inline-block text-sm font-bold ${accent}`}>← {children}</Link>
+);
+export const Title = ({ en }) => <h2 className="text-3xl">{en}</h2>;
+// Plain img: photos may be data URLs or come from any teammate's source.
+export function Photo({ src, alt = "", className = "" }) {
+  return src
+    ? <img src={src} alt={alt} className={`object-cover ${className}`} />
+    : <div aria-hidden className={`flex items-center justify-center bg-gradient-to-br from-royal-purple to-alex-blue text-4xl ${className}`}>🌊</div>;
+}
+export const Stars = ({ value }) => value == null ? null : (
+  <span className="font-bold" aria-label={`Rated ${value} out of 5`}>
+    <span className="text-sunny-gold" aria-hidden>{"★".repeat(Math.max(0, Math.min(5, Math.round(value))))}</span> {value}/5
+  </span>
+);
+export function Empty({ icon, title, text, href, action }) {
+  return (
+    <div className={`${card} animate-hero-rise mt-6 p-10 text-center`}>
+      <p className="animate-photo-float text-6xl" aria-hidden>{icon}</p>
+      <h3 className="mt-4 text-xl">{title}</h3>
+      <p className="mx-auto mt-2 max-w-sm text-sm opacity-75">{text}</p>
+      {href && <Link href={href} className={`${btn.gold} mt-5`}>{action}</Link>}
+    </div>
+  );
+}
