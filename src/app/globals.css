@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-royal-purple: #7936B5;
   --color-deep-purple: #35145F;
@@ -27,6 +29,11 @@
   --foreground: #261638;
 }
 
+.dark {
+  --background: #261638;
+  --foreground: #FFF5E6;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -36,4 +43,49 @@ body {
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-bricolage), var(--font-aref), sans-serif;
   font-weight: 800;
+}
+
+@keyframes nav-wave {
+  0% {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(14px);
+  }
+  70% {
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-nav-wave {
+  opacity: 0;
+  animation: nav-wave 1.3s ease-out forwards;
+}
+@keyframes label-wave {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(4px);
+  }
+  80% {
+    transform: translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.label-letter {
+  display: inline-block;
+  animation: label-wave 0.8s ease-out backwards;
 }
