@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -9,9 +8,9 @@ import LoginButton from "../ui/LoginButton";
 
 const links = [
   { href: "/", label: "Home", icon: "home" },
-  { href: "/budget", label: "Budget", icon: "wallet" },
+  { href: "/spots", label: "Spots", icon: "map" },
   { href: "/outing", label: "Outing", icon: "compass" },
-  { href: "/alexandria", label: "Alexandria", icon: "map" },
+  { href: "/profile", label: "Profile", icon: "user" },
 ];
 
 function MenuIcon({ type }) {
@@ -35,23 +34,18 @@ function MenuIcon({ type }) {
           <path d="M9 20v-7h6v7" />
         </>
       )}
-
-      {type === "wallet" && (
+      {type === "user" && (
         <>
-          <rect x="3" y="5" width="18" height="15" rx="2" />
-          <path d="M3 9h18" />
-          <path d="M16 14h.01" />
-          <path d="M3 5V4a2 2 0 0 1 2-2h13" />
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 20a8 8 0 0 1 16 0" />
         </>
       )}
-
       {type === "compass" && (
         <>
           <circle cx="12" cy="12" r="9" />
           <path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" />
         </>
       )}
-
       {type === "map" && (
         <>
           <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
@@ -83,12 +77,11 @@ export default function Navbar() {
   return (
     <>
       {/* Navbar */}
-      <header className="sticky top-0 z-50 border-b border-royal-purple/10 bg-cream/90 backdrop-blur dark:border-cream/10 dark:bg-dark-plum/90">
+      <header className="sticky top-0 z-50 border-b border-royal-purple/10 bg-white/95 shadow-sm backdrop-blur-md dark:border-cream/15 dark:bg-deep-purple/85">
         <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
-
           <Link href="/" className="flex items-center gap-2">
             <Image
-              src="/logo.png"
+              src="/final-logoo.png"
               alt="Tal3a"
               width={512}
               height={479}
@@ -151,23 +144,21 @@ export default function Navbar() {
       <div
         onClick={() => setOpen(false)}
         className={`fixed inset-0 z-[60] bg-dark-plum/50 backdrop-blur-sm transition-opacity duration-300 md:hidden ${
-          open
-            ? "opacity-100"
-            : "pointer-events-none opacity-0"
+          open ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       />
 
       {/* Floating Mobile Menu */}
       <aside
         aria-hidden={!open}
-        className={`fixed right-4 top-1/2 z-[70] flex max-h-[75vh] w-72 max-w-[85%] -translate-y-1/2 flex-col overflow-y-auto rounded-2xl border border-royal-purple/15 bg-cream shadow-2xl transition-all duration-300 ease-out md:hidden dark:border-cream/10 dark:bg-dark-plum ${
+        className={`fixed right-4 top-1/2 z-[70] flex max-h-[75vh] w-72 max-w-[85%] -translate-y-1/2 flex-col overflow-y-auto rounded-2xl border border-royal-purple/15 bg-white shadow-2xl transition-all duration-300 ease-out md:hidden dark:border-cream/15 dark:bg-deep-purple ${
           open
             ? "translate-x-0 opacity-100"
             : "pointer-events-none translate-x-[120%] opacity-0"
         }`}
       >
         {/* Menu Header */}
-        <div className="flex items-center justify-between border-b border-royal-purple/10 px-5 py-4 dark:border-cream/10">
+        <div className="flex items-center justify-between border-b border-royal-purple/10 px-5 py-4 dark:border-cream/15">
           <div className="flex items-center gap-2">
             <Image
               src="/logo.png"
@@ -231,7 +222,7 @@ export default function Navbar() {
         </ul>
 
         {/* Menu Footer */}
-        <div className="border-t border-royal-purple/10 px-5 py-4 dark:border-cream/10">
+        <div className="border-t border-royal-purple/10 px-5 py-4 dark:border-cream/15">
           <p className="text-center font-body text-xs leading-relaxed text-royal-purple/70 dark:text-cream/70">
             Plan your outings in Alexandria within your budget.
           </p>

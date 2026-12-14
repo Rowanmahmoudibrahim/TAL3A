@@ -1,23 +1,28 @@
+import Link from "next/link";
+
 const features = [
   {
-    number: "01",
-    title: "Find Your Spot",
-    description: "Discover places worth going to.",
+    title: "Explore Alex Spots",
+    description: "Discover Alexandria's best cafés, sea views, and hidden gems.",
     image: "/find-spot.png",
+    href: "/spots",
+    destinationLabel: "Go to Spots",
     className: "md:col-span-2 md:row-span-2",
   },
   {
-    number: "02",
-    title: "Plan Your Day",
-    description: "Make every detail count.",
+    title: "Plan Your Outing",
+    description: "Build solo, group, or day-trip plans that fit your budget.",
     image: "/plan-day.png",
+    href: "/outing",
+    destinationLabel: "Go to Outing",
     className: "",
   },
   {
-    number: "03",
-    title: "Stay on Budget",
-    description: "Good times, smarter spending.",
-    image: "/budget.png",
+    title: "Your Tal3a Profile",
+    description: "Track your dashboard, rate outings, and save photo memories.",
+    image: "/photo memorie.png",
+    href: "/profile",
+    destinationLabel: "Go to Profile",
     className: "",
   },
 ];
@@ -26,7 +31,7 @@ export default function Features() {
   return (
     <section
       id="features"
-      className="bg-[var(--background)] px-6 py-24 lg:px-10"
+      className="scroll-mt-24 bg-[var(--background)] px-6 py-24 lg:px-10"
     >
       <div className="mx-auto max-w-7xl">
         <div className="mb-12 max-w-2xl">
@@ -44,9 +49,10 @@ export default function Features() {
 
         <div className="grid auto-rows-[240px] gap-5 md:grid-cols-3 md:auto-rows-[260px]">
           {features.map((feature) => (
-            <div
-              key={feature.number}
-              className={`group relative overflow-hidden rounded-3xl ${feature.className}`}
+            <Link
+              key={feature.href}
+              href={feature.href}
+              className={`group relative block overflow-hidden rounded-3xl ${feature.className}`}
             >
               <img
                 src={feature.image}
@@ -54,13 +60,17 @@ export default function Features() {
                 className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
               />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+
+              {/* Destination pill that appears on hover */}
+              <div className="absolute right-5 top-5 translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-cream/95 px-4 py-1.5 font-body text-xs font-extrabold text-royal-purple shadow-lg backdrop-blur-sm dark:bg-dark-plum/95 dark:text-sunny-gold">
+                  {feature.destinationLabel}
+                  <span aria-hidden="true">↗</span>
+                </span>
+              </div>
 
               <div className="absolute inset-x-0 bottom-0 p-6 md:p-8">
-                <span className="mb-3 block text-sm font-semibold text-sunny-gold">
-                  {feature.number}
-                </span>
-
                 <h3 className="mb-2 text-2xl font-bold text-white md:text-3xl">
                   {feature.title}
                 </h3>
@@ -69,7 +79,7 @@ export default function Features() {
                   {feature.description}
                 </p>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>
