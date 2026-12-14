@@ -1,7 +1,6 @@
 
 import Image from "next/image";
 import Features from "@/components/landing/Features";
-import HowItWorks from "@/components/landing/HowItWorks";
 
 export default function Home() {
   return (
@@ -62,7 +61,6 @@ export default function Home() {
 
       {/* Features Section */}
       <Features />
-      <HowItWorks />
     </>
   );
 }
