@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { useAuth } from "../../../context/AuthContext";
 
 const inputBase =
-  "w-full rounded-xl border bg-[#FBEAE0] py-3 pl-10 pr-4 font-body text-sm text-dark-plum outline-none transition placeholder:text-dark-plum/50 focus:ring-2 dark:bg-deep-purple/40 dark:text-cream dark:placeholder:text-cream/50";
+  "w-full rounded-xl border bg-[#FBEAE0] py-3 ps-10 pe-4 font-body text-sm text-dark-plum outline-none transition placeholder:text-dark-plum/50 focus:ring-2 dark:bg-deep-purple/40 dark:text-cream dark:placeholder:text-cream/50";
 const inputOk =
   "border-transparent focus:border-royal-purple focus:ring-royal-purple/30 dark:focus:border-sunny-gold dark:focus:ring-sunny-gold/30";
 const inputBad =
@@ -25,7 +25,7 @@ function FieldIcon({ type }) {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dark-plum/60 dark:text-cream/60"
+      className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-dark-plum/60 dark:text-cream/60"
       aria-hidden="true"
     >
       {type === "person" && (
@@ -72,8 +72,17 @@ function FieldError({ children }) {
   );
 }
 
-/* خانة باسورد فيها قفل على الشمال وزرار العين على اليمين */
-function PasswordField({ id, label, placeholder, value, onChange, error }) {
+/* خانة باسورد فيها قفل في البداية وزرار العين في النهاية */
+function PasswordField({
+  id,
+  label,
+  placeholder,
+  value,
+  onChange,
+  error,
+  showLabel,
+  hideLabel,
+}) {
   const [show, setShow] = useState(false);
 
   return (
@@ -88,13 +97,13 @@ function PasswordField({ id, label, placeholder, value, onChange, error }) {
           placeholder={placeholder}
           value={value}
           onChange={onChange}
-          className={`${inputBase} pr-12 ${error ? inputBad : inputOk}`}
+          className={`${inputBase} pe-12 ${error ? inputBad : inputOk}`}
         />
         <button
           type="button"
           onClick={() => setShow(!show)}
-          aria-label={show ? "Hide password" : "Show password"}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-dark-plum/70 dark:text-cream/70"
+          aria-label={show ? hideLabel : showLabel}
+          className="absolute end-3 top-1/2 -translate-y-1/2 text-dark-plum/70 dark:text-cream/70"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -127,28 +136,29 @@ function PasswordField({ id, label, placeholder, value, onChange, error }) {
   );
 }
 
-function validate({ name, email, password, confirm }) {
+function validate({ name, email, password, confirm }, t) {
   const errors = {};
-  if (!name.trim()) errors.name = "Enter your name.";
+  if (!name.trim()) errors.name = t("errors.nameRequired");
   if (!email.trim()) {
-    errors.email = "Enter your email.";
+    errors.email = t("errors.emailRequired");
   } else if (!/^\S+@\S+\.\S+$/.test(email)) {
-    errors.email = "Enter a valid email, like name@example.com.";
+    errors.email = t("errors.emailInvalid");
   }
   if (!password) {
-    errors.password = "Enter a password.";
+    errors.password = t("errors.passwordRequired");
   } else if (password.length < 6) {
-    errors.password = "Use at least 6 characters.";
+    errors.password = t("errors.passwordShort");
   }
   if (!confirm) {
-    errors.confirm = "Re-enter your password.";
+    errors.confirm = t("errors.confirmRequired");
   } else if (confirm !== password) {
-    errors.confirm = "Passwords don't match.";
+    errors.confirm = t("errors.confirmMismatch");
   }
   return errors;
 }
 
 export default function RegisterPage() {
+  const t = useTranslations("Register");
   const router = useRouter();
   const { register } = useAuth();
   const [form, setForm] = useState({
@@ -171,7 +181,7 @@ export default function RegisterPage() {
     e.preventDefault();
     if (success) return;
 
-    const found = validate(form);
+    const found = validate(form, t);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
@@ -182,7 +192,7 @@ export default function RegisterPage() {
     });
 
     if (!result.ok) {
-      setErrors({ email: result.error });
+      setErrors({ email: t("errors.emailTaken") });
       return;
     }
 
@@ -198,23 +208,21 @@ export default function RegisterPage() {
           <div className="flex items-start gap-3">
             <Image
               src="/logo.png"
-              alt="Tal3a"
+              alt={t("brand")}
               width={512}
               height={479}
               className="h-12 w-auto"
             />
 
             <div className="min-w-0 flex-1">
-              
               <h1 className="font-heading text-2xl font-extrabold text-white">
-                Join TAL3A
+                {t("title")}
               </h1>
             </div>
-
           </div>
 
           <p className="mt-3 font-body text-sm font-bold leading-snug text-cream">
-            Make an account and start planning your outings in Alexandria.
+            {t("subtitle")}
           </p>
 
           {/* Wave edge */}
@@ -238,14 +246,14 @@ export default function RegisterPage() {
           className="space-y-4 p-5 pt-2 sm:p-8 sm:pt-3"
         >
           <div>
-            <Label htmlFor="name">Full Name</Label>
+            <Label htmlFor="name">{t("fullName")}</Label>
             <div className="relative">
               <FieldIcon type="person" />
               <input
                 id="name"
                 type="text"
                 autoComplete="name"
-                placeholder="Rowan Mahmoud"
+                placeholder={t("fullNamePlaceholder")}
                 value={form.name}
                 onChange={handleChange("name")}
                 className={`${inputBase} ${errors.name ? inputBad : inputOk}`}
@@ -255,14 +263,14 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t("email")}</Label>
             <div className="relative">
               <FieldIcon type="mail" />
               <input
                 id="email"
                 type="email"
                 autoComplete="email"
-                placeholder="Rowan@tal3a.app"
+                placeholder={t("emailPlaceholder")}
                 value={form.email}
                 onChange={handleChange("email")}
                 className={`${inputBase} ${errors.email ? inputBad : inputOk}`}
@@ -273,20 +281,24 @@ export default function RegisterPage() {
 
           <PasswordField
             id="password"
-            label="Password"
-            placeholder="Create a strong password"
+            label={t("password")}
+            placeholder={t("passwordPlaceholder")}
             value={form.password}
             onChange={handleChange("password")}
             error={errors.password}
+            showLabel={t("showPassword")}
+            hideLabel={t("hidePassword")}
           />
 
           <PasswordField
             id="confirm"
-            label="Confirm password"
-            placeholder="Enter it again"
+            label={t("confirm")}
+            placeholder={t("confirmPlaceholder")}
             value={form.confirm}
             onChange={handleChange("confirm")}
             error={errors.confirm}
+            showLabel={t("showPassword")}
+            hideLabel={t("hidePassword")}
           />
 
           {success && (
@@ -294,7 +306,7 @@ export default function RegisterPage() {
               role="status"
               className="rounded-xl bg-[#EADBFA] px-4 py-2 font-body text-sm font-bold text-deep-purple dark:bg-[#3c1d63] dark:text-cream"
             >
-              Your pass is ready. Taking you to your profile…
+              {t("success")}
             </p>
           )}
 
@@ -306,9 +318,8 @@ export default function RegisterPage() {
                 : "bg-deep-purple hover:bg-royal-purple dark:bg-sunny-gold dark:text-dark-plum dark:hover:bg-sunny-gold/90"
             }`}
           >
-            {success ? "Pass created ✓" : "Create My TAL3A acount"}
+            {success ? t("created") : t("submit")}
           </button>
-
         </form>
       </div>
     </section>

@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import ThemeToggle from "./ThemeToggle";
 import LoginButton from "../ui/LoginButton";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 const links = [
-  { href: "/", label: "Home", icon: "home" },
-  { href: "/spots", label: "Spots", icon: "map" },
-  { href: "/outing", label: "Outing", icon: "compass" },
-  { href: "/profile", label: "Profile", icon: "user" },
+  { href: "/", key: "home", icon: "home" },
+  { href: "/spots", key: "spots", icon: "map" },
+  { href: "/outing", key: "outing", icon: "compass" },
+  { href: "/profile", key: "profile", icon: "user" },
 ];
 
 function MenuIcon({ type }) {
@@ -58,6 +59,7 @@ function MenuIcon({ type }) {
 }
 
 export default function Navbar() {
+  const t = useTranslations("Navbar");
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -83,14 +85,14 @@ export default function Navbar() {
           <Link href="/" className="flex items-center gap-2">
             <Image
               src="/final-logoo.png"
-              alt="Tal3a"
+              alt={t("brand")}
               width={512}
               height={479}
               className="h-11 w-auto"
             />
 
             <span className="hidden font-heading text-2xl font-extrabold text-royal-purple sm:inline dark:text-sunny-gold">
-              Tal3a
+              {t("brand")}
             </span>
           </Link>
 
@@ -106,7 +108,7 @@ export default function Navbar() {
                   href={link.href}
                   className="font-body text-[17px] font-extrabold text-royal-purple transition hover:text-deep-purple dark:text-cream dark:hover:text-sunny-gold"
                 >
-                  {link.label}
+                  {t(link.key)}
                 </Link>
               </li>
             ))}
@@ -115,12 +117,17 @@ export default function Navbar() {
           {/* Actions */}
           <div className="flex items-center gap-3">
             <ThemeToggle />
+
+            {/* اللغة: تظهر في الشريط للشاشات المتوسطة وفوق فقط */}
+            <div className="hidden md:block">
+              <LanguageSwitcher />
+            </div>
+
             <LoginButton />
-            <LanguageSwitcher />
 
             <button
               onClick={() => setOpen(true)}
-              aria-label="Open menu"
+              aria-label={t("openMenu")}
               aria-expanded={open}
               className="flex h-10 w-10 items-center justify-center rounded-button text-royal-purple transition hover:bg-royal-purple/10 md:hidden dark:text-cream dark:hover:bg-cream/10"
             >
@@ -164,20 +171,20 @@ export default function Navbar() {
           <div className="flex items-center gap-2">
             <Image
               src="/logo.png"
-              alt="Tal3a"
+              alt={t("brand")}
               width={512}
               height={479}
               className="h-9 w-auto"
             />
 
             <span className="font-heading text-xl font-extrabold text-royal-purple dark:text-sunny-gold">
-              Tal3a
+              {t("brand")}
             </span>
           </div>
 
           <button
             onClick={() => setOpen(false)}
-            aria-label="Close menu"
+            aria-label={t("closeMenu")}
             className="flex h-9 w-9 items-center justify-center rounded-xl text-royal-purple transition hover:bg-royal-purple/10 dark:text-cream dark:hover:bg-cream/10"
           >
             <svg
@@ -217,16 +224,26 @@ export default function Navbar() {
                   <MenuIcon type={link.icon} />
                 </span>
 
-                {link.label}
+                {t(link.key)}
               </Link>
             </li>
           ))}
         </ul>
 
+        {/* Language */}
+        <div className="px-4 pb-4">
+          <div className="flex items-center justify-between rounded-xl bg-royal-purple/5 px-3 py-2 dark:bg-cream/5">
+            <span className="font-body text-sm font-extrabold text-royal-purple dark:text-cream">
+              {t("language")}
+            </span>
+            <LanguageSwitcher />
+          </div>
+        </div>
+
         {/* Menu Footer */}
         <div className="border-t border-royal-purple/10 px-5 py-4 dark:border-cream/15">
           <p className="text-center font-body text-xs leading-relaxed text-royal-purple/70 dark:text-cream/70">
-            Plan your outings in Alexandria within your budget.
+            {t("tagline")}
           </p>
         </div>
       </aside>

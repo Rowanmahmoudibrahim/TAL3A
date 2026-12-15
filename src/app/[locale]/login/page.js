@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
 import { useAuth } from "../../../context/AuthContext";
 
 const inputBase =
-  "w-full rounded-xl border bg-[#FBEAE0] py-3 pl-10 pr-4 font-body text-sm text-dark-plum outline-none transition placeholder:text-dark-plum/50 focus:ring-2 dark:bg-deep-purple/40 dark:text-cream dark:placeholder:text-cream/50";
+  "w-full rounded-xl border bg-[#FBEAE0] py-3 ps-10 pe-4 font-body text-sm text-dark-plum outline-none transition placeholder:text-dark-plum/50 focus:ring-2 dark:bg-deep-purple/40 dark:text-cream dark:placeholder:text-cream/50";
 const inputOk =
   "border-transparent focus:border-royal-purple focus:ring-royal-purple/30 dark:focus:border-sunny-gold dark:focus:ring-sunny-gold/30";
 const inputBad =
@@ -51,7 +51,7 @@ function FieldIcon({ type }) {
 
 function InputLeadingIcon({ type }) {
   return (
-    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dark-plum/60 dark:text-cream/60">
+    <span className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-dark-plum/60 dark:text-cream/60">
       <FieldIcon type={type} />
     </span>
   );
@@ -79,20 +79,21 @@ function FieldError({ children }) {
   );
 }
 
-function validate(email, password) {
+function validate(email, password, t) {
   const errors = {};
   if (!email.trim()) {
-    errors.email = "Enter your email.";
+    errors.email = t("errors.emailRequired");
   } else if (!/^\S+@\S+\.\S+$/.test(email)) {
-    errors.email = "Enter a valid email, like name@example.com.";
+    errors.email = t("errors.emailInvalid");
   }
   if (!password) {
-    errors.password = "Enter your password.";
+    errors.password = t("errors.passwordRequired");
   }
   return errors;
 }
 
 export default function LoginPage() {
+  const t = useTranslations("Login");
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -104,13 +105,13 @@ export default function LoginPage() {
   function handleSubmit(e) {
     e.preventDefault();
     if (success) return;
-    const found = validate(email, password);
+    const found = validate(email, password, t);
     setErrors(found);
     if (Object.keys(found).length === 0) {
       const result = login({ email, password });
 
       if (!result.ok) {
-        setErrors({ password: result.error });
+        setErrors({ password: t("errors.wrongCredentials") });
         return;
       }
 
@@ -119,14 +120,14 @@ export default function LoginPage() {
     }
   }
 
- function handleGoogleSignIn() {
-  if (success) return;
-  const result = loginWithGoogle();
-  if (result.ok) {
-    setSuccess(true);
-    setTimeout(() => router.push("/profile"), 1500);
+  function handleGoogleSignIn() {
+    if (success) return;
+    const result = loginWithGoogle();
+    if (result.ok) {
+      setSuccess(true);
+      setTimeout(() => router.push("/profile"), 1500);
+    }
   }
-}
 
   return (
     <section className="mx-auto w-full max-w-xl px-4 py-6 sm:py-8">
@@ -149,7 +150,7 @@ export default function LoginPage() {
 
           <Image
             src="/logo.png"
-            alt="Tal3a"
+            alt={t("brand")}
             width={512}
             height={479}
             priority
@@ -157,10 +158,10 @@ export default function LoginPage() {
           />
 
           <h1 className="mt-3 font-heading text-2xl font-extrabold text-deep-purple dark:text-sunny-gold sm:text-3xl">
-            Welcome Back
+            {t("welcome")}
           </h1>
           <p className="mx-auto mt-2 max-w-xs font-body text-xs font-bold text-dark-plum/80 dark:text-cream/85 sm:text-sm">
-            Sign in to track your Alexandria outings and savings.
+            {t("subtitle")}
           </p>
         </div>
 
@@ -171,14 +172,14 @@ export default function LoginPage() {
           className="space-y-4 px-5 pb-6 pt-1 sm:px-8 sm:pb-8"
         >
           <div>
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t("email")}</Label>
             <div className="relative">
               <InputLeadingIcon type="mail" />
               <input
                 id="email"
                 type="email"
                 autoComplete="email"
-                placeholder="nour@tal3a.app"
+                placeholder={t("emailPlaceholder")}
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -191,29 +192,31 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{t("password")}</Label>
             <div className="relative">
               <InputLeadingIcon type="lock" />
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
-                placeholder="Enter your password"
+                placeholder={t("passwordPlaceholder")}
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
                   if (errors.password)
                     setErrors({ ...errors, password: undefined });
                 }}
-                className={`${inputBase} pr-12 ${
+                className={`${inputBase} pe-12 ${
                   errors.password ? inputBad : inputOk
                 }`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-dark-plum/70 transition hover:text-dark-plum dark:text-cream/70 dark:hover:text-cream"
+                aria-label={
+                  showPassword ? t("hidePassword") : t("showPassword")
+                }
+                className="absolute end-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-dark-plum/70 transition hover:text-dark-plum dark:text-cream/70 dark:hover:text-cream"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -244,12 +247,12 @@ export default function LoginPage() {
             {errors.password && <FieldError>{errors.password}</FieldError>}
           </div>
 
-          <div className="text-right">
+          <div className="text-end">
             <Link
               href="/forgot-password"
               className="font-body text-xs font-bold text-deep-purple hover:underline dark:text-sunny-gold sm:text-sm"
             >
-              Forgot password?
+              {t("forgot")}
             </Link>
           </div>
 
@@ -258,7 +261,7 @@ export default function LoginPage() {
               role="status"
               className="rounded-xl bg-[#EADBFA] px-4 py-2 font-body text-sm font-bold text-deep-purple dark:bg-[#3c1d63] dark:text-cream"
             >
-              You&apos;re in. Taking you to your profile…
+              {t("success")}
             </p>
           )}
 
@@ -271,14 +274,14 @@ export default function LoginPage() {
                 : "bg-deep-purple hover:bg-royal-purple dark:bg-sunny-gold dark:text-dark-plum dark:hover:bg-sunny-gold/90"
             }`}
           >
-            {success ? "Signed in ✓" : "Sign In"}
+            {success ? t("signedIn") : t("signIn")}
           </button>
 
           {/* Divider: or */}
           <div className="flex items-center gap-3 py-1">
             <div className="h-px flex-1 bg-dark-plum/15 dark:bg-cream/15" />
             <span className="font-body text-xs font-bold text-dark-plum/60 dark:text-cream/60">
-              or
+              {t("or")}
             </span>
             <div className="h-px flex-1 bg-dark-plum/15 dark:bg-cream/15" />
           </div>
@@ -291,20 +294,20 @@ export default function LoginPage() {
             className="flex w-full items-center justify-center gap-2.5 rounded-full border border-royal-purple/20 bg-[#FBEAE0]/80 px-4 py-3 font-body text-sm font-bold text-dark-plum transition hover:-translate-y-0.5 hover:bg-[#FBEAE0] disabled:pointer-events-none dark:border-cream/15 dark:bg-deep-purple/40 dark:text-cream dark:hover:bg-deep-purple/60"
           >
             <FieldIcon type="google" />
-            <span>Continue with Google</span>
+            <span>{t("google")}</span>
           </button>
 
           <p className="pt-1 text-center font-body text-xs text-dark-plum/80 dark:text-cream/80 sm:text-sm">
-            Don&apos;t have an account?{" "}
+            {t("noAccount")}{" "}
             <Link
               href="/register"
               className="font-bold text-deep-purple hover:underline dark:text-sunny-gold"
             >
-              Register
+              {t("register")}
             </Link>
           </p>
         </form>
       </div>
     </section>
   );
-} 
+}

@@ -1,5 +1,6 @@
-import Link from "next/link";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import ExploreButton from "../ui/ExploreButton";
 
 const socials = [
@@ -51,6 +52,8 @@ const socials = [
 ];
 
 export default function Footer() {
+  const t = useTranslations("Footer");
+
   return (
     <footer className="relative mt-16 bg-[#3f1769] text-white">
       {/* الموج اللي فوق الفوتر */}
@@ -134,7 +137,7 @@ export default function Footer() {
         >
           <Image
             src="/final-logoo.png"
-            alt="Tal3a"
+            alt={t("brand")}
             width={512}
             height={479}
             className="h-[90px] w-auto md:h-[125px]"
@@ -144,10 +147,10 @@ export default function Footer() {
         <div className="flex flex-col items-center gap-4 md:mt-[34px] md:flex-row md:gap-[88px]">
           <div className="text-center">
             <p className="font-heading text-[21px] font-extrabold leading-tight">
-              Ready for your next adventure?
+              {t("ctaTitle")}
             </p>
             <p className="mt-1 font-body text-[14px] text-white/90">
-              Let&apos;s make every day count!
+              {t("ctaSubtitle")}
             </p>
           </div>
           <ExploreButton />
@@ -228,18 +231,18 @@ export default function Footer() {
 
       {/* الشريط اللي تحت */}
       <div className="relative flex flex-col items-center justify-between gap-1 bg-[#2d1358] px-6 py-2 font-body text-[12px] text-white/90 md:h-[30px] md:flex-row md:pl-[48px] md:pr-[62px] md:py-0">
-        <p>© 2026 TAL3A. All rights reserved.</p>
+        <p>{t("rights")}</p>
         <div className="flex items-center gap-[9px]">
           <a href="#" className="hover:text-[#ffb03a]">
-            Terms of Service
+            {t("terms")}
           </a>
           <span className="text-white/40">|</span>
           <a href="#" className="hover:text-[#ffb03a]">
-            Privacy Policy
+            {t("privacy")}
           </a>
           <span className="text-white/40">|</span>
           <a href="#" className="hover:text-[#ffb03a]">
-            Contact Us
+            {t("contact")}
           </a>
         </div>
       </div>
