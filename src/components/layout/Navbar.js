@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import ThemeToggle from "./ThemeToggle";
 import LoginButton from "../ui/LoginButton";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 const links = [
   { href: "/", label: "Home", icon: "home" },
@@ -115,6 +116,7 @@ export default function Navbar() {
           <div className="flex items-center gap-3">
             <ThemeToggle />
             <LoginButton />
+            <LanguageSwitcher />
 
             <button
               onClick={() => setOpen(true)}

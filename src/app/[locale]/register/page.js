@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../../context/AuthContext";
 
 const inputBase =
   "w-full rounded-xl border bg-[#FBEAE0] py-3 pl-10 pr-4 font-body text-sm text-dark-plum outline-none transition placeholder:text-dark-plum/50 focus:ring-2 dark:bg-deep-purple/40 dark:text-cream dark:placeholder:text-cream/50";

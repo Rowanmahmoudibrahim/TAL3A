@@ -1,5 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import Features from "@/components/landing/Features";
 import Testimonials from "@/components/landing/Testimonials";
 
@@ -114,7 +115,12 @@ function MobilePhotoRow({ photos }) {
   );
 }
 
-export default function Home() {
+export default async function Home({ params }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
+  const t = await getTranslations("Home");
+
   return (
     <>
       {/* Hero Section */}
@@ -174,13 +180,13 @@ export default function Home() {
             style={{ animationDelay: "80ms" }}
             className="animate-hero-rise mb-5 font-heading text-3xl font-extrabold leading-[1.2] tracking-tight text-[var(--foreground)] min-[375px]:text-4xl sm:mb-6 sm:text-5xl md:text-6xl"
           >
-            <span className="block">Alex Is Calling...</span>
+            <span className="block">{t("line1")}</span>
 
             <span className="mt-2 block text-royal-purple dark:text-sunny-gold">
-              Let&apos;s Make It
+              {t("line2")}
             </span>
 
-            <span className="mt-2 block">TAL3A!</span>
+            <span className="mt-2 block">{t("line3")}</span>
           </h1>
 
           {/* Description */}
@@ -188,7 +194,7 @@ export default function Home() {
             style={{ animationDelay: "200ms" }}
             className="animate-hero-rise mb-7 max-w-[280px] text-sm leading-7 text-[var(--foreground)]/85 min-[375px]:max-w-xs sm:mb-9 sm:max-w-md sm:text-lg sm:leading-8"
           >
-            Find your vibe. Choose your spot. Enjoy the moment.
+            {t("description")}
           </p>
 
           {/* Buttons */}
@@ -200,14 +206,14 @@ export default function Home() {
               href="/spots"
               className="rounded-xl bg-royal-purple px-6 py-3 text-sm font-bold text-white shadow-lg transition duration-300 hover:-translate-y-1 hover:bg-deep-purple sm:px-8 sm:py-4 sm:text-base"
             >
-              Let&apos;s Go!
+              {t("letsGo")}
             </Link>
 
             <a
               href="#features"
               className="rounded-xl border-2 border-royal-purple bg-cream/80 px-6 py-3 text-sm font-bold text-royal-purple backdrop-blur-sm transition duration-300 hover:bg-royal-purple hover:text-white sm:px-8 sm:py-4 sm:text-base dark:border-sunny-gold dark:bg-dark-plum/80 dark:text-sunny-gold dark:hover:bg-sunny-gold dark:hover:text-dark-plum"
             >
-              Learn More
+              {t("learnMore")}
             </a>
           </div>
         </div>
