@@ -83,7 +83,7 @@ export default function Navbar() {
   return (
     <>
       {/* Navbar */}
-      <header className="sticky top-0 z-50 border-b border-royal-purple/10 bg-cream/90 backdrop-blur dark:border-cream/10 dark:bg-dark-plum/90">
+      <header className="sticky top-0 z-[1000] border-b border-royal-purple/10 bg-cream/90 backdrop-blur dark:border-cream/10 dark:bg-dark-plum/90">
         <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
 
           <Link href="/" className="flex items-center gap-2">
@@ -150,7 +150,7 @@ export default function Navbar() {
       {/* Overlay */}
       <div
         onClick={() => setOpen(false)}
-        className={`fixed inset-0 z-[60] bg-dark-plum/50 backdrop-blur-sm transition-opacity duration-300 md:hidden ${
+        className={`fixed inset-0 z-[1100] bg-dark-plum/50 backdrop-blur-sm transition-opacity duration-300 md:hidden ${
           open
             ? "opacity-100"
             : "pointer-events-none opacity-0"
@@ -160,7 +160,7 @@ export default function Navbar() {
       {/* Floating Mobile Menu */}
       <aside
         aria-hidden={!open}
-        className={`fixed right-4 top-1/2 z-[70] flex max-h-[75vh] w-72 max-w-[85%] -translate-y-1/2 flex-col overflow-y-auto rounded-2xl border border-royal-purple/15 bg-cream shadow-2xl transition-all duration-300 ease-out md:hidden dark:border-cream/10 dark:bg-dark-plum ${
+        className={`fixed right-4 top-1/2 z-[1200] flex max-h-[75vh] w-72 max-w-[85%] -translate-y-1/2 flex-col overflow-y-auto rounded-2xl border border-royal-purple/15 bg-cream shadow-2xl transition-all duration-300 ease-out md:hidden dark:border-cream/10 dark:bg-dark-plum ${
           open
             ? "translate-x-0 opacity-100"
             : "pointer-events-none translate-x-[120%] opacity-0"

@@ -121,3 +121,12 @@ h1, h2, h3, h4, h5, h6 {
     animation: none;
   }
 }
+/* Keep Leaflet controls below Navbar */
+.leaflet-top,
+.leaflet-bottom {
+  z-index: 400 !important;
+}
+
+.leaflet-control {
+  z-index: 400 !important;
+}

@@ -22,13 +22,13 @@ export default function SpotsMapInner({ spots = [] }) {
   return (
     <section className="space-y-5">
       <div>
-        <p className="text-xs font-black tracking-widest text-royal-purple">
+        <p className="text-xs font-black tracking-widest ml-4 text-royal-purple">
           DISCOVER THE CITY
         </p>
-        <h2 className="mt-2 text-3xl font-black">
-          Explore Alexandria Map
+        <h2 className="mt-2 text-3xl ml-3 font-black">
+          Explore Alexandria Map 
         </h2>
-        <p className="mt-2 text-sm opacity-60">
+        <p className="mt-2 ml-3 text-sm opacity-60">
           Find places and explore their locations across Alexandria.
         </p>
       </div>

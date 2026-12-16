@@ -191,6 +191,31 @@ function money(value) {
   );
 }
 
+function isQuickPickItem(spot) {
+  const cost = Number(spot.averageCost);
+  const isUnder50 = Number.isFinite(cost) && cost > 0 && cost <= 50;
+  const isMarkedQuick = spot.quickPick === true;
+
+  const text =
+    `${spot.id || ""} ${spot.name || ""} ${spot.nameAr || ""} ${spot.categoryAr || ""}`.toLowerCase();
+
+  const isGelatoOrAminOrQuick =
+    spot.id === "kebda-el-falah" ||
+    spot.id === "ice-cream-azza" ||
+    spot.id === "kebda-am-amin-makkah" ||
+    spot.id === "farouk-coffee-raml" ||
+    spot.id === "corniche-hot-chocolate-carts" ||
+    spot.id === "fresco-gelateria" ||
+    spot.id === "el-nezamy-bahary" ||
+    text.includes("gelat") ||
+    text.includes("جيلاتي") ||
+    text.includes("آيس") ||
+    text.includes("amin") ||
+    text.includes("أمين");
+
+  return isUnder50 || isMarkedQuick || isGelatoOrAminOrQuick;
+}
+
 export default function SpotsPage() {
   const [language, setLanguage] = useState("en");
   const [dark, setDark] = useState(false);
@@ -253,14 +278,7 @@ export default function SpotsPage() {
 
     return spotsData.filter((spot) => {
       if (quickOnly) {
-        const cost = Number(spot.averageCost);
-
-        if (cost > 50) return false;
-
-        const isUnder50 = cost > 0 && cost <= 50;
-        const isMarkedQuick = spot.quickPick === true;
-
-        if (!isUnder50 && !isMarkedQuick) return false;
+        if (!isQuickPickItem(spot)) return false;
       } else if (category !== "All" && spot.category !== category) {
         return false;
       }
@@ -335,24 +353,23 @@ export default function SpotsPage() {
         id="places"
         className="mx-auto w-full max-w-7xl px-3 py-8 sm:px-5 sm:py-12 lg:px-8 lg:py-14"
       >
-        
-<div className="mb-7 sm:mb-10">
-  <h2
-    aria-label={t.results}
-className="text-2xl font-black leading-tight sm:text-3xl lg:text-4xl xl:text-5xl"  >
-    {Array.from(t.results).map((char, index) => (
-      <span
-        key={index}
-        aria-hidden="true"
-        className="wave-letter inline-block"
-        style={{ animationDelay: `${index * 0.07}s` }}
-      >
-        {char === " " ? "\u00A0" : char}
-      </span>
-    ))}
-  </h2>
-</div>
-
+        <div className="mb-7 sm:mb-10">
+          <h2
+            aria-label={t.results}
+            className="text-2xl font-black leading-tight sm:text-3xl lg:text-4xl xl:text-5xl"
+          >
+            {Array.from(t.results).map((char, index) => (
+              <span
+                key={index}
+                aria-hidden="true"
+                className="wave-letter inline-block"
+                style={{ animationDelay: `${index * 0.07}s` }}
+              >
+                {char === " " ? "\u00A0" : char}
+              </span>
+            ))}
+          </h2>
+        </div>
 
         {/* Search */}
 
@@ -374,7 +391,8 @@ className="text-2xl font-black leading-tight sm:text-3xl lg:text-4xl xl:text-5xl
         {/* Categories */}
 
         <div className="mb-8 w-full max-w-full min-w-0 overflow-x-auto overflow-y-hidden touch-pan-x scrollbar-hide pb-3 sm:mb-10">
-          <div className="flex w-max min-w-full flex-nowrap gap-2.5 sm:gap-3">
+          <div className="flex w-max min-w-full flex-nowrap gap-2.5 px-2 sm:gap-3 sm:px-15">
+            {" "}
             {categories.map((item) => (
               <button
                 key={item.id}
@@ -386,7 +404,6 @@ className="text-2xl font-black leading-tight sm:text-3xl lg:text-4xl xl:text-5xl
                 {ar ? item.ar : item.en}
               </button>
             ))}
-
             <button
               type="button"
               onClick={handleQuickPicksToggle}
@@ -558,8 +575,12 @@ className="text-2xl font-black leading-tight sm:text-3xl lg:text-4xl xl:text-5xl
           }`}
         >
           <div className="flex items-center gap-3 px-4 py-4 sm:px-7 sm:py-5">
-            <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-royal-purple/10 text-lg sm:text-xl">
-              📍
+            <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-royal-purple/10 overflow-hidden">
+              <img
+                src="/logo.png"
+                alt="TAL3A Logo"
+                className="h-full w-full object-contain p-1"
+              />
             </div>
 
             <div className="min-w-0">
