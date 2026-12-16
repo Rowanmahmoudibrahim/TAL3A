@@ -1,4 +1,4 @@
-// spotsData.js
+
 import { spotsData as rawSpots } from "./spotsDataOld";
 
 // ---------- أماكن اتشالت لأنها مش حقيقية أو مكررة ----------
@@ -24,7 +24,7 @@ const REMOVE_IDS = new Set([
   "balbaa-village-alex"
 ]);
 
-// ---------- أماكن شعبية وحقيقية من قلب إسكندرية (كبدة، جيلاتي، عصير) ----------
+// ---------- أماكن شعبية وحقيقية من قلب إسكندرية ----------
 const AUTHENTIC_ALEX_SPOTS = [
   {
     id: "kebda-el-falah",
@@ -54,7 +54,7 @@ const AUTHENTIC_ALEX_SPOTS = [
       { name: "Soft Drink / Water", nameAr: "حاجة ساقعة / مياه", price: 10, category: "Drinks" }
     ],
     menuUrl: "",
-    image: "/images/spots/kebda-el-falah.jpg",
+    image: "/kebda-el-falah.jpg",
     verifiedOn: "2026-12-16",
     openingHours: "8:00 AM - 3:00 AM",
     openingHoursAr: "8:00 صباحاً - 3:00 فجراً",
@@ -89,7 +89,7 @@ const AUTHENTIC_ALEX_SPOTS = [
       { name: "Special Box / Toppings", nameAr: "علبة ميكس مكسرات", price: 40, category: "Gelato" }
     ],
     menuUrl: "",
-    image: "/images/spots/gelati-azza.jpg",
+    image: "/gelati-azza.jpg",
     verifiedOn: "2026-12-16",
     openingHours: "10:00 AM - 2:00 AM",
     openingHoursAr: "10:00 صباحاً - 2:00 بعد منتصف الليل",
@@ -125,7 +125,7 @@ const AUTHENTIC_ALEX_SPOTS = [
       { name: "Fresh Mango Juice (Makkah)", nameAr: "عصير مانجو فريش (مكة)", price: 20, category: "Drinks" }
     ],
     menuUrl: "",
-    image: "/images/spots/am-amin-makkah.jpg",
+    image: "/am-amin-makkah.jpg",
     verifiedOn: "2026-12-16",
     openingHours: "9:00 AM - 2:00 AM",
     openingHoursAr: "9:00 صباحاً - 2:00 بعد منتصف الليل",
@@ -161,7 +161,7 @@ const AUTHENTIC_ALEX_SPOTS = [
       { name: "Mint Tea", nameAr: "شاي بالنعناع", price: 12, category: "Hot Drinks" }
     ],
     menuUrl: "",
-    image: "/images/spots/street-coffee.jpg",
+    image: "/street-coffee.jpg",
     verifiedOn: "2026-12-16",
     openingHours: "7:00 AM - 2:00 AM",
     openingHoursAr: "7:00 صباحاً - 2:00 فجراً",
@@ -197,7 +197,7 @@ const AUTHENTIC_ALEX_SPOTS = [
       { name: "Soft Ice Cream Cone", nameAr: "آيس كريم سوفت", price: 20, category: "Ice Cream" }
     ],
     menuUrl: "",
-    image: "/images/spots/corniche-drinks.jpg",
+    image: "/corniche-drinks.jpg",
     verifiedOn: "2026-12-16",
     openingHours: "12:00 PM - 3:00 AM",
     openingHoursAr: "12:00 ظهراً - 3:00 فجراً",
@@ -206,6 +206,7 @@ const AUTHENTIC_ALEX_SPOTS = [
   },
 ];
 
+// ---------- إضافة أماكن الجيلاتي ----------
 function iceCream(o) {
   return {
     category: "Cafes",
@@ -243,7 +244,7 @@ const ICE_CREAM_SPOTS = [
     descriptionAr: "محل جيلاتو إيطالي في وسط إسكندرية، معروف بنكهات الفواكه والوافل والكريب.",
     openingHours: "Check current hours before visiting.",
     openingHoursAr: "يُفضّل التأكد من المواعيد قبل الزيارة.",
-    image: "/images/spots/fresco-gelateria.jpg",
+    image: "/fresco-gelateria.jpg",
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Fresco+Gelateria+Fouad+Street+Alexandria"
   }),
   iceCream({
@@ -258,11 +259,12 @@ const ICE_CREAM_SPOTS = [
     indoor: false,
     openingHours: "Check current hours before visiting.",
     openingHoursAr: "يُفضّل التأكد من المواعيد قبل الزيارة.",
-    image: "/images/spots/el-nezamy.jpg",
+    image: "/el-nezamy.jpg",
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=El+Nezamy+Ice+Cream+Bahary+Alexandria"
   })
 ];
 
+// ---------- توحيد تصنيفات الميزانية ----------
 const BUDGET_FIX = {
   budget: "budget",
   moderate: "moderate",
@@ -272,21 +274,35 @@ const BUDGET_FIX = {
   expensive: "premium"
 };
 
+// ---------- دمج البيانات ومنع التكرار ----------
 const seen = new Set();
 
-export const spotsData = [...AUTHENTIC_ALEX_SPOTS, ...rawSpots, ...ICE_CREAM_SPOTS]
+export const spotsData = [
+  ...AUTHENTIC_ALEX_SPOTS,
+  ...rawSpots,
+  ...ICE_CREAM_SPOTS
+]
   .filter((spot) => {
     if (REMOVE_IDS.has(spot.id)) return false;
     if (seen.has(spot.id)) return false;
+
     seen.add(spot.id);
     return true;
   })
   .map((spot) => ({
     ...spot,
+
+    // الصور الموجودة داخل public مباشرة
     image: spot.image || `/${spot.id}.jpg`,
+
     budget: BUDGET_FIX[spot.budget] || "moderate",
-    openingHours: spot.openingHours || "Check current hours before visiting.",
-    openingHoursAr: spot.openingHoursAr || "يُفضّل التأكد من المواعيد قبل الزيارة.",
+
+    openingHours:
+      spot.openingHours || "Check current hours before visiting.",
+
+    openingHoursAr:
+      spot.openingHoursAr || "يُفضّل التأكد من المواعيد قبل الزيارة.",
+
     menu: (spot.menu || []).map((item) => ({
       ...item,
       nameAr: item.nameAr || item.name,

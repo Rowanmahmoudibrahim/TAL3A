@@ -89,3 +89,35 @@ h1, h2, h3, h4, h5, h6 {
   display: inline-block;
   animation: label-wave 0.8s ease-out backwards;
 }
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.wave-letter {
+  animation: waveMotion 2.5s ease-in-out infinite;
+}
+
+@keyframes waveMotion {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  25% {
+    transform: translateY(-9px);
+  }
+
+  50% {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave-letter {
+    animation: none;
+  }
+}

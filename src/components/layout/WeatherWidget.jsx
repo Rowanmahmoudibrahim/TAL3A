@@ -1,314 +1,460 @@
-
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
+import {
+  Building2,
+  Cloud,
+  CloudFog,
+  CloudLightning,
+  CloudMoon,
+  CloudRain,
+  CloudSun,
+  Compass,
+  Moon,
+  RefreshCw,
+  Snowflake,
+  Sun,
+} from "lucide-react";
 
-const API_URL =
-  "https://api.open-meteo.com/v1/forecast?latitude=31.2001&longitude=29.9187&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,wind_speed_10m,precipitation_probability&daily=sunset&timezone=Africa%2FCairo&forecast_days=1";
+const FORECAST_ENDPOINT =
+  "https://api.open-meteo.com/v1/forecast?latitude=31.2001&longitude=29.9187" +
+  "&current=temperature_2m,apparent_temperature,relative_humidity_2m,surface_pressure,weather_code,wind_speed_10m,is_day" +
+  "&hourly=temperature_2m,weather_code,precipitation_probability,wind_speed_10m,is_day" +
+  "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset" +
+  "&timezone=Africa%2FCairo&forecast_days=7";
 
-const periods = [
-  { label: "Morning", hour: 9 },
-  { label: "Noon", hour: 13 },
-  { label: "Sunset", hour: 18 },
-  { label: "Night", hour: 22 },
-];
+const COPY = {
+  en: {
+    locale: "en-US",
+    dir: "ltr",
+    brand: "Tal3a",
+    city: "Alexandria, Egypt",
+    currentLabel: "Current weather",
+    upcomingDays: "Next 6 days",
+    outingModeLabel: "Outing recommendation",
+    outdoorBadge: "Go Outdoor",
+    indoorBadge: "Stay Indoor",
+    outdoorTitle: "Outdoor outing fits best",
+    outdoorReason:
+      "Calm winds, low rain risk, and pleasant temperatures around Alexandria.",
+    indoorTitle: "Indoor outing fits better",
+    indoorReason:
+      "Rain chance or stronger coastal gusts make an indoor spot more comfortable.",
+    metricsTitle: "Alexandria atmosphere",
+    feelsLike: "Feels like",
+    humidity: "Humidity",
+    pressure: "Pressure",
+    wind: "Wind speed",
+    sunrise: "Sunrise",
+    sunset: "Sunset",
+    hourlyTitle: "Hourly forecast",
+    now: "Now",
+    kmh: "km/h",
+    hpa: "hPa",
+    loading: "Loading Alexandria forecast...",
+    errorTitle: "Forecast unavailable",
+    errorText: "Couldn't load Alexandria weather right now.",
+    retry: "Retry",
+    conditions: {
+      clear: "Clear Sky",
+      partly: "Partly Cloudy",
+      cloudy: "Cloudy",
+      fog: "Foggy",
+      rain: "Rainy",
+      snow: "Snowy",
+      storm: "Thunderstorm",
+    },
+  },
+};
 
-function getWeatherInfo(code) {
-  if (code === 0) return { text: "Clear Sky", icon: "☀️" };
-  if ([1, 2].includes(code)) return { text: "Partly Cloudy", icon: "🌤️" };
-  if (code === 3) return { text: "Cloudy", icon: "☁️" };
-  if ([45, 48].includes(code)) return { text: "Foggy", icon: "🌫️" };
-  if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code))
-    return { text: "Rainy", icon: "🌧️" };
-  if ([71, 73, 75, 77, 85, 86].includes(code))
-    return { text: "Snowy", icon: "❄️" };
-  if ([95, 96, 99].includes(code))
-    return { text: "Thunderstorm", icon: "⛈️" };
-
-  return { text: "Comfortable Weather", icon: "🌤️" };
+function resolveCondition(code, isNight = false) {
+  if (code === 0) {
+    return isNight
+      ? { key: "clear", Icon: Moon, accent: "text-[var(--color-sunny-gold)]" }
+      : { key: "clear", Icon: Sun, accent: "text-[var(--color-sunny-gold)]" };
+  }
+  if (code === 1 || code === 2) {
+    return isNight
+      ? { key: "partly", Icon: CloudMoon, accent: "text-[var(--color-sunny-gold)]" }
+      : { key: "partly", Icon: CloudSun, accent: "text-[var(--color-sunny-gold)]" };
+  }
+  if (code === 3) {
+    return { key: "cloudy", Icon: Cloud, accent: "text-[var(--color-cream)]" };
+  }
+  if (code === 45 || code === 48) {
+    return { key: "fog", Icon: CloudFog, accent: "text-[var(--color-cream)]/85" };
+  }
+  if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) {
+    return { key: "rain", Icon: CloudRain, accent: "text-[var(--color-sunny-gold)]" };
+  }
+  if ([71, 73, 75, 77, 85, 86].includes(code)) {
+    return { key: "snow", Icon: Snowflake, accent: "text-[var(--color-cream)]" };
+  }
+  if ([95, 96, 99].includes(code)) {
+    return { key: "storm", Icon: CloudLightning, accent: "text-[var(--color-sunny-gold)]" };
+  }
+  return { key: "partly", Icon: CloudSun, accent: "text-[var(--color-sunny-gold)]" };
 }
 
-function getOutingAdvice(rain, wind, code) {
-  if (rain >= 60)
-    return {
-      title: "Rain Expected",
-      tip: "Take an umbrella with you. An indoor spot might be better.",
-      icon: "🌧️",
-    };
+function getOutingRecommendation({ rainProb, windKmh, weatherCode, copy }) {
+  const heavyRain = rainProb >= 55 || [51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99].includes(weatherCode);
+  const strongWind = windKmh >= 32;
 
-  if (wind >= 30)
+  if (heavyRain || strongWind) {
     return {
-      title: "Windy Weather",
-      tip: "Choose a sheltered place and keep an eye on the wind.",
-      icon: "🍃",
+      isOutdoor: false,
+      badge: copy.indoorBadge,
+      title: copy.indoorTitle,
+      reason: copy.indoorReason,
+      Icon: Building2,
     };
-
-  if ([0, 1, 2].includes(code) && rain < 30)
-    return {
-      title: "Perfect for Going Out",
-      tip: "Enjoy the sunshine and take a walk by the Corniche!",
-      icon: "☀️",
-    };
+  }
 
   return {
-    title: "Comfortable Weather",
-    tip: "The weather looks comfortable for going out. Enjoy Alexandria!",
-    icon: "🌿",
+    isOutdoor: true,
+    badge: copy.outdoorBadge,
+    title: copy.outdoorTitle,
+    reason: copy.outdoorReason,
+    Icon: Compass,
   };
 }
 
-export default function WeatherWidget() {
-  const [weather, setWeather] = useState(null);
-  const [selectedPeriod, setSelectedPeriod] = useState(1);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    async function getWeather() {
-      try {
-        const response = await fetch(API_URL);
-        if (!response.ok) throw new Error("Weather request failed");
-
-        const data = await response.json();
-
-        const forecast = periods.map((period) => {
-          let index = data.hourly.time.findIndex(
-            (time) => Number(time.slice(11, 13)) === period.hour
-          );
-
-          if (index === -1) index = 0;
-
-          return {
-            ...period,
-            temperature: Math.round(data.hourly.temperature_2m[index]),
-            code: data.hourly.weather_code[index],
-            wind: Math.round(data.hourly.wind_speed_10m[index]),
-            rain: data.hourly.precipitation_probability[index] ?? 0,
-          };
-        });
-
-        setWeather({
-          currentTemp: Math.round(data.current.temperature_2m),
-          feelsLike: Math.round(data.current.apparent_temperature),
-          wind: Math.round(data.current.wind_speed_10m),
-          currentCode: data.current.weather_code,
-          sunset: data.daily.sunset[0],
-          forecast,
-        });
-      } catch (err) {
-        console.error(err);
-        setError(true);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    getWeather();
-  }, []);
-
-  if (loading)
-    return (
-      <div className="rounded-2xl bg-[var(--color-deep-purple)] p-10 text-center text-[var(--color-cream)]">
-        Loading Alexandria weather...
-      </div>
-    );
-
-  if (error || !weather)
-    return (
-      <div className="rounded-2xl bg-[var(--color-deep-purple)] p-10 text-center text-[var(--color-cream)]">
-        Weather information is currently unavailable.
-      </div>
-    );
-
-  const active = weather.forecast[selectedPeriod];
-  const info = getWeatherInfo(weather.currentCode);
-  const activeInfo = getWeatherInfo(active.code);
-  const advice = getOutingAdvice(active.rain, active.wind, active.code);
-
-  const sunsetTime = new Date(weather.sunset).toLocaleTimeString("en-US", {
+function formatCairoClock(dateOrIso, locale) {
+  const date = dateOrIso instanceof Date ? dateOrIso : new Date(dateOrIso);
+  return new Intl.DateTimeFormat(locale, {
     hour: "numeric",
     minute: "2-digit",
+    hour12: true,
     timeZone: "Africa/Cairo",
-  });
+  }).format(date);
+}
 
-  const today = new Date().toLocaleDateString("en-US", {
-    weekday: "short",
+function formatCairoFullDate(dateObj, locale) {
+  return new Intl.DateTimeFormat(locale, {
+    weekday: "long",
     month: "short",
     day: "numeric",
     timeZone: "Africa/Cairo",
+  }).format(dateObj);
+}
+
+function formatShortDay(isoDate, locale) {
+  return new Intl.DateTimeFormat(locale, {
+    weekday: "short",
+    timeZone: "Africa/Cairo",
+  }).format(new Date(`${isoDate}T12:00:00+02:00`));
+}
+
+function findClosestSlotIndex(hourlyTimes) {
+  const nowMs = Date.now();
+  let bestIdx = 0;
+  let bestDiff = Infinity;
+
+  for (let i = 0; i < hourlyTimes.length; i++) {
+    const ms = Date.parse(hourlyTimes[i]);
+    if (Number.isNaN(ms)) continue;
+    const diff = Math.abs(ms - nowMs);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestIdx = i;
+    }
+  }
+
+  return bestIdx;
+}
+
+const purpleSurfaceStyle = {
+  background:
+    "linear-gradient(155deg, var(--color-dark-plum) 0%, var(--color-deep-purple) 52%, var(--color-royal-purple) 100%)",
+  boxShadow: "var(--shadow-card)",
+};
+
+export default function Tal3aWeatherCard({ lang = "en", messages }) {
+  const copy = (messages && messages[lang]) || COPY[lang] || COPY.en;
+
+  const [weather, setWeather] = useState(null);
+  const [status, setStatus] = useState("loading");
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => setTick((t) => t + 1), 30 * 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const fetchAlexandria = useCallback(async (silent = false) => {
+    if (!silent) setStatus("loading");
+    try {
+      const res = await fetch(FORECAST_ENDPOINT);
+      if (!res.ok) throw new Error("Failed to fetch forecast");
+      const json = await res.json();
+
+      const startIdx = findClosestSlotIndex(json.hourly.time);
+      const hourlySlots = Array.from({ length: 6 }, (_, offset) => {
+        const idx = Math.min(json.hourly.time.length - 1, startIdx + offset);
+        return {
+          timeIso: json.hourly.time[idx],
+          label:
+            offset === 0 ? copy.now : formatCairoClock(json.hourly.time[idx], copy.locale),
+          temp: Math.round(json.hourly.temperature_2m[idx]),
+          code: json.hourly.weather_code[idx],
+          night: json.hourly.is_day[idx] === 0,
+        };
+      });
+
+      const nextDays = json.daily.time.slice(1, 7).map((dateStr, i) => ({
+        dateStr,
+        dayName: formatShortDay(dateStr, copy.locale),
+        max: Math.round(json.daily.temperature_2m_max[i + 1]),
+        min: Math.round(json.daily.temperature_2m_min[i + 1]),
+        code: json.daily.weather_code[i + 1],
+      }));
+
+      setWeather({
+        temp: Math.round(json.current.temperature_2m),
+        feelsLike: Math.round(json.current.apparent_temperature),
+        humidity: Math.round(json.current.relative_humidity_2m),
+        pressure: Math.round(json.current.surface_pressure),
+        windKmh: Math.round(json.current.wind_speed_10m ?? 0),
+        rainProb: json.daily.precipitation_probability_max[0] ?? 0,
+        code: json.current.weather_code,
+        isNight: json.current.is_day === 0,
+        sunrise: json.daily.sunrise[0],
+        sunset: json.daily.sunset[0],
+        hourlySlots,
+        nextDays,
+      });
+      setStatus("ready");
+    } catch (err) {
+      console.error(err);
+      if (!silent) setStatus("error");
+    }
+  }, [copy.now, copy.locale]);
+
+  useEffect(() => {
+    fetchAlexandria();
+    const timer = setInterval(() => fetchAlexandria(true), 10 * 60 * 1000);
+    return () => clearInterval(timer);
+  }, [fetchAlexandria]);
+
+  if (status === "loading") {
+    return (
+      <div
+        dir={copy.dir}
+        style={{ borderRadius: "var(--radius-card)", boxShadow: "var(--shadow-card)" }}
+        className="mx-auto w-full max-w-7xl bg-[var(--color-deep-purple)] p-12 text-center text-sm text-[var(--color-cream)]/85"
+      >
+        {copy.loading}
+      </div>
+    );
+  }
+
+  if (status === "error" || !weather) {
+    return (
+      <div
+        dir={copy.dir}
+        style={{ borderRadius: "var(--radius-card)", boxShadow: "var(--shadow-card)" }}
+        className="mx-auto flex w-full max-w-7xl flex-col items-center gap-3 bg-[var(--color-deep-purple)] p-8 text-center text-[var(--color-cream)]"
+      >
+        <h3 className="font-heading text-lg font-semibold">{copy.errorTitle}</h3>
+        <p className="text-xs text-[var(--color-cream)]/75">{copy.errorText}</p>
+        <button
+          type="button"
+          onClick={() => fetchAlexandria()}
+          style={{ borderRadius: "var(--radius-button)" }}
+          className="mt-1 inline-flex items-center gap-2 bg-[var(--color-sunny-gold)] px-4 py-2 text-xs font-semibold text-[var(--color-dark-plum)] transition hover:opacity-90"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          {copy.retry}
+        </button>
+      </div>
+    );
+  }
+
+  void tick;
+  const nowDate = new Date();
+  const cairoTimeNow = formatCairoClock(nowDate, copy.locale);
+  const cairoDateNow = formatCairoFullDate(nowDate, copy.locale);
+  const cond = resolveCondition(weather.code, weather.isNight);
+  const WeatherIcon = cond.Icon;
+  const outing = getOutingRecommendation({
+    rainProb: weather.rainProb,
+    windKmh: weather.windKmh,
+    weatherCode: weather.code,
+    copy,
   });
+  const OutingIcon = outing.Icon;
+
+  const atmosphereItems = [
+    { label: copy.feelsLike, value: `${weather.feelsLike}°` },
+    { label: copy.humidity, value: `${weather.humidity}%` },
+    { label: copy.pressure, value: `${weather.pressure} ${copy.hpa}` },
+    { label: copy.wind, value: `${weather.windKmh} ${copy.kmh}` },
+    { label: copy.sunrise, value: formatCairoClock(weather.sunrise, copy.locale) },
+    { label: copy.sunset, value: formatCairoClock(weather.sunset, copy.locale) },
+  ];
 
   return (
-    <section className="mx-auto w-full max-w-6xl overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-royal-purple)]/15 bg-[var(--color-cream)] p-4 text-[var(--color-dark-plum)] shadow-[var(--shadow-card)] sm:p-6">
-
-      {/* Header */}
-      <header className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-deep-purple)]/15 pb-4">
-        <div>
-          <p className="text-xs font-semibold tracking-widest text-[var(--color-royal-purple)]">
-            WEATHER TODAY
-          </p>
-          <h2 className="mt-1 font-heading text-2xl font-bold">
-            Alexandria <span className="font-normal">· Corniche</span>
-          </h2>
+    <section
+      dir={copy.dir}
+      style={{ ...purpleSurfaceStyle, borderRadius: "var(--radius-card)" }}
+      className="mx-auto w-full max-w-7xl border border-[var(--color-sunny-gold)]/20 p-4 text-[var(--color-cream)] sm:p-7"
+    >
+      {/* Top header with Tal3a logo and exact Alexandria time */}
+      <header className="mb-6 flex flex-col gap-3 border-b border-[var(--color-cream)]/15 pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3.5">
+          <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-[var(--color-sunny-gold)]/30 bg-[var(--color-dark-plum)]/70 p-1 sm:h-14 sm:w-14">
+            <Image
+              src="/logo.png"
+              alt={copy.brand}
+              fill
+              sizes="56px"
+              priority
+              className="object-contain p-0.5"
+            />
+          </div>
+          <div>
+            <p className="text-xs font-medium text-[var(--color-sunny-gold)]">
+              {copy.brand} · {copy.city}
+            </p>
+            <p className="mt-0.5 text-sm font-normal text-[var(--color-cream)]/85">
+              {cairoDateNow}
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3 text-xs">
-          <span className="rounded-full bg-[var(--color-sunny-gold)] px-3 py-2 font-bold">
-            ● LIVE WEATHER
-          </span>
-          <span className="text-[var(--color-deep-purple)]/60">{today}</span>
+        <div className="inline-flex w-fit items-center gap-2 rounded-xl border border-[var(--color-cream)]/15 bg-[var(--color-dark-plum)]/65 px-3.5 py-2 text-xs font-semibold text-[var(--color-cream)] tabular-nums sm:text-sm">
+          <span>{cairoTimeNow}</span>
         </div>
       </header>
 
-      {/* Dashboard Grid */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-
-        {/* Main Weather */}
-        <div className="relative flex min-h-[370px] flex-col justify-between overflow-hidden rounded-[var(--radius-card)] bg-gradient-to-br from-[var(--color-royal-purple)] to-[var(--color-deep-purple)] p-6 text-[var(--color-cream)] sm:p-9 lg:col-span-7">
-
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Left side: Current temperature & 6-day forecast */}
+        <div className="flex flex-col justify-between rounded-2xl border border-[var(--color-cream)]/12 bg-[var(--color-dark-plum)]/45 p-5 sm:p-7 lg:col-span-6">
           <div>
-            <p className="text-xs tracking-widest text-white/60">
-              ALEXANDRIA WEATHER
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-cream)]/65">
+              {copy.currentLabel}
             </p>
 
-            <h3 className="mt-5 font-heading text-4xl font-bold sm:text-5xl">
-              Good day to <span className="text-[var(--color-sunny-gold)]">explore.</span>
-            </h3>
-
-            <p className="mt-3 text-sm text-white/70">
-              A little sunshine makes everything better.
-            </p>
+            <div className="my-6 flex flex-col items-center justify-center text-center sm:my-8">
+              <WeatherIcon
+                className={`h-24 w-24 sm:h-28 sm:w-28 ${cond.accent}`}
+                strokeWidth={1.45}
+              />
+              <p className="mt-3 text-base font-medium text-[var(--color-cream)]/95 sm:text-lg">
+                {copy.conditions[cond.key]}
+              </p>
+              <p className="mt-2 font-heading text-6xl font-bold tracking-tight text-[var(--color-cream)] tabular-nums sm:text-7xl">
+                {weather.temp}°
+              </p>
+            </div>
           </div>
 
-          <div>
-            <div className="flex items-center gap-4">
-              <span className="font-heading text-8xl font-bold tracking-tighter sm:text-9xl">
-                {weather.currentTemp}°
+          <div className="border-t border-[var(--color-cream)]/15 pt-4">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-cream)]/65">
+              {copy.upcomingDays}
+            </p>
+            <div className="grid grid-cols-3 gap-2 text-center sm:grid-cols-6">
+              {weather.nextDays.map((day) => {
+                const dCond = resolveCondition(day.code, false);
+                const DayIcon = dCond.Icon;
+                return (
+                  <div
+                    key={day.dateStr}
+                    className="flex flex-col items-center rounded-xl bg-[var(--color-cream)]/5 px-2 py-2.5"
+                  >
+                    <DayIcon className={`h-4 w-4 ${dCond.accent}`} strokeWidth={2} />
+                    <span className="mt-1.5 text-xs font-medium text-[var(--color-cream)]/90">
+                      {day.dayName}
+                    </span>
+                    <span className="mt-1 text-xs font-semibold text-[var(--color-cream)] tabular-nums">
+                      {day.max}°
+                    </span>
+                    <span className="text-[11px] text-[var(--color-cream)]/50 tabular-nums">
+                      {day.min}°
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Right side: Indoor/Outdoor outing recommendation + metrics + hourly slots */}
+        <div className="flex flex-col justify-between gap-5 lg:col-span-6">
+          {/* Indoor vs Outdoor suggestion card */}
+          <div className="rounded-2xl border border-[var(--color-sunny-gold)]/35 bg-[var(--color-cream)] p-5 text-[var(--color-dark-plum)] sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-royal-purple)]">
+                {copy.outingModeLabel}
               </span>
-              <span className="text-5xl">{info.icon}</span>
-            </div>
-
-            <h4 className="font-heading text-xl font-semibold">
-              {info.text}
-            </h4>
-            <p className="mt-1 text-sm text-white/60">
-              Current weather in Alexandria
-            </p>
-          </div>
-
-          <div className="absolute -bottom-20 -right-10 h-52 w-52 rounded-full border-[35px] border-[var(--color-alex-blue)]/30" />
-        </div>
-
-        {/* Right Grid */}
-        <div className="grid grid-cols-2 gap-3 lg:col-span-5">
-
-          {/* Feels Like */}
-          <div className="flex min-h-[175px] flex-col justify-between rounded-[var(--radius-card)] bg-[var(--color-deep-purple)] p-5 text-[var(--color-cream)]">
-            <p className="text-xs tracking-widest text-white/60">
-              FEELS LIKE
-            </p>
-            <div>
-              <p className="font-heading text-6xl font-bold">
-                {weather.feelsLike}°
-              </p>
-              <p className="mt-3 border-t border-white/20 pt-3 text-sm">
-                Wind · {weather.wind} km/h
-              </p>
-            </div>
-          </div>
-
-          {/* Tip */}
-          <div className="flex min-h-[175px] flex-col justify-between rounded-[var(--radius-card)] bg-[var(--color-sunny-gold)] p-5 text-[var(--color-dark-plum)]">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-bold tracking-wider">YOUR OUTING TIP</p>
-              <span className="text-2xl">{advice.icon}</span>
-            </div>
-            <div>
-              <h4 className="font-heading text-lg font-bold">
-                {advice.title}
-              </h4>
-              <p className="mt-2 text-xs leading-5">
-                {advice.tip}
-              </p>
-            </div>
-          </div>
-
-          {/* Sunset */}
-          <div className="flex min-h-[155px] flex-col justify-between rounded-[var(--radius-card)] bg-[var(--color-royal-purple)] p-5 text-[var(--color-cream)]">
-            <p className="text-xs tracking-widest text-white/65">SUNSET</p>
-            <div>
-              <span className="text-3xl">🌅</span>
-              <h4 className="mt-2 font-heading text-2xl font-bold">
-                {sunsetTime}
-              </h4>
-              <p className="text-xs text-white/65">Today's sunset</p>
-            </div>
-          </div>
-
-          {/* Rain */}
-          <div className="flex min-h-[155px] flex-col justify-between rounded-[var(--radius-card)] bg-[var(--color-alex-blue)] p-5 text-white">
-            <p className="text-xs tracking-widest text-white/75">
-              RAIN CHANCE
-            </p>
-            <div>
-              <span className="text-3xl">🌧️</span>
-              <h4 className="mt-2 font-heading text-4xl font-bold">
-                {active.rain}%
-              </h4>
-              <p className="text-xs text-white/75">
-                {active.rain < 30 ? "Low possibility" : "Rain possibility"}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Forecast */}
-      <div className="mt-3 rounded-[var(--radius-card)] bg-white/60 p-5 sm:p-6">
-        <div className="mb-5 flex items-center justify-between">
-          <h3 className="font-heading text-2xl font-bold">
-            Plan your day
-          </h3>
-          <span className="text-xs text-[var(--color-deep-purple)]/50">
-            Today's forecast
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {weather.forecast.map((period, index) => {
-            const periodInfo = getWeatherInfo(period.code);
-            const isActive = selectedPeriod === index;
-
-            return (
-              <button
-                key={period.label}
-                onClick={() => setSelectedPeriod(index)}
-                className={`rounded-xl p-4 text-center transition-all ${
-                  isActive
-                    ? "bg-[var(--color-deep-purple)] text-[var(--color-cream)]"
-                    : "bg-[var(--color-cream)] text-[var(--color-dark-plum)] hover:bg-[var(--color-royal-purple)]/10"
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+                  outing.isOutdoor
+                    ? "bg-[var(--color-sunny-gold)] text-[var(--color-dark-plum)]"
+                    : "bg-[var(--color-deep-purple)] text-[var(--color-cream)]"
                 }`}
               >
-                <p className="text-xs font-semibold">{period.label}</p>
-                <p className="my-3 text-3xl">{periodInfo.icon}</p>
-                <p className="font-heading text-2xl font-bold">
-                  {period.temperature}°
-                </p>
-              </button>
-            );
-          })}
-        </div>
+                <OutingIcon className="h-3.5 w-3.5" />
+                {outing.badge}
+              </span>
+            </div>
 
-        <div className="mt-5 flex flex-wrap justify-between gap-3 border-t border-[var(--color-deep-purple)]/10 pt-4 text-xs text-[var(--color-deep-purple)]/65">
-          <span>{active.label} · {activeInfo.text}</span>
-          <span>Wind · {active.wind} km/h</span>
-          <span>Rain · {active.rain}%</span>
-        </div>
-      </div>
+            <h3 className="mt-3 font-heading text-xl font-bold sm:text-2xl">
+              {outing.title}
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-dark-plum)]/80 sm:text-sm">
+              {outing.reason}
+            </p>
+          </div>
 
-      <div className="mt-4 flex justify-between px-2 text-[10px] tracking-widest text-[var(--color-deep-purple)]/50">
-        <span>ALEXANDRIA · EGYPT</span>
-        <span>MADE FOR YOUR NEXT OUTING ✦</span>
+          {/* Non-duplicated weather metrics */}
+          <div className="rounded-2xl border border-[var(--color-cream)]/12 bg-[var(--color-dark-plum)]/45 p-5 sm:p-6">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-cream)]/65">
+              {copy.metricsTitle}
+            </p>
+            <div className="grid grid-cols-2 gap-x-6 divide-y divide-[var(--color-cream)]/10 sm:grid-cols-3">
+              {atmosphereItems.map((item) => (
+                <div
+                  key={item.label}
+                  className="flex flex-col py-2.5 text-xs sm:text-sm"
+                >
+                  <span className="text-[var(--color-cream)]/70">{item.label}</span>
+                  <span className="mt-0.5 font-semibold text-[var(--color-cream)] tabular-nums">
+                    {item.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Hourly timeline */}
+          <div className="rounded-2xl border border-[var(--color-cream)]/12 bg-[var(--color-dark-plum)]/45 p-5 sm:p-6">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-cream)]/65">
+              {copy.hourlyTitle}
+            </p>
+            <div className="grid grid-cols-3 gap-2 text-center sm:grid-cols-6">
+              {weather.hourlySlots.map((slot, idx) => {
+                const sCond = resolveCondition(slot.code, slot.night);
+                const SlotIcon = sCond.Icon;
+                return (
+                  <div
+                    key={slot.timeIso + idx}
+                    className="flex flex-col items-center rounded-xl bg-[var(--color-cream)]/5 px-2 py-2.5"
+                  >
+                    <SlotIcon className={`h-4 w-4 ${sCond.accent}`} strokeWidth={2} />
+                    <span className="mt-1.5 text-[11px] font-medium text-[var(--color-cream)]/90 tabular-nums">
+                      {slot.label}
+                    </span>
+                    <span className="mt-1 text-xs font-semibold text-[var(--color-cream)] tabular-nums">
+                      {slot.temp}°
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
