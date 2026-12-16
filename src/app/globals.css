@@ -28,6 +28,9 @@
   --background: #FFF5E6;
   --foreground: #261638;
 }
+html {
+  scroll-behavior: smooth;
+}
 
 .dark {
   --background: #261638;
@@ -129,4 +132,31 @@ h1, h2, h3, h4, h5, h6 {
 
 .leaflet-control {
   z-index: 400 !important;
+}
+@keyframes hero-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-hero-rise {
+  opacity: 0;
+  animation: hero-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes photo-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.animate-photo-float {
+  animation: photo-float 4.5s ease-in-out infinite;
 }

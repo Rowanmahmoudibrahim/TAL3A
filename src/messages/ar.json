@@ -1,0 +1,166 @@
+{
+  "Home": {
+    "line1": "إسكندرية بتناديك...",
+    "line2": "يلا بينا",
+    "line3": "طلعة!",
+    "description": "اختار مزاجك. اختار مكانك. واتبسط باللحظة.",
+    "letsGo": "يلا بينا!",
+    "learnMore": "اعرف أكتر"
+  },
+  "Testimonials": {
+    "label": "تجارب حقيقية",
+    "title": "الناس بتقول إيه عن طلعه",
+    "subtitle": "لحظات صغيرة، وذكريات متتنسيش.",
+    "items": {
+      "mark": {
+        "name": "مارك",
+        "text": "بحب إن طلعة بتفتكر أنا بحب إيه، وبتقترح عليا أماكن فعلاً شبه مزاجي!"
+      },
+      "einstein": {
+        "name": "ألبرت أينشتاين",
+        "text": "مبقيتش أضيع وقت وأسأل «نروح فين النهارده؟». طلعة بتديني اختيارات حلوة في ثواني!"
+      },
+      "magdi": {
+        "name": "مجدي يعقوب",
+        "text": "خططت طلعات كتير مع طلعة. بتخليني اكتشف أماكن جديدة وتنظيم الخطط حاجة بقت سهلة جداً!"
+      }
+    }
+  },
+  "Navbar": {
+      "brand": "طلعة",
+
+  "home": "الرئيسية",
+  "spots": "الأماكن",
+  "outing": "الطلعات",
+  "profile": "البروفايل",
+  "login": "تسجيل الدخول",
+  "language": "اللغة",
+  "openMenu": "فتح القائمة",
+  "closeMenu": "إغلاق القائمة",
+  "toggleTheme": "تغيير المظهر",
+  "tagline": "خطط لطلعاتك في إسكندرية على قد ميزانيتك."
+},
+"Footer": {
+  "brand": "طلعة",
+  "ctaTitle": "جاهز لمغامراتك الجاية؟",
+  "ctaSubtitle": "خلينا نخلي كل يوم له قيمة!",
+  "getStarted": "يلا نبدأ",
+  "rights": "© 2026 طلعة. جميع الحقوق محفوظة.",
+  "terms": "شروط الخدمة",
+  "privacy": "سياسة الخصوصية",
+  "contact": "تواصل معنا"
+},
+"Features": {
+  "label": "تجربة طلعة",
+  "titleLine1": "يومك المفضل الجاي",
+  "titleLine2": "بيبدأ من هنا.",
+  "items": {
+    "spots": {
+      "title": "استكشف أماكن إسكندرية",
+      "description": "اكتشف أحلى الكافيهات وإطلالات البحر والأماكن المخفية في إسكندرية.",
+      "destination": "روح للأماكن"
+    },
+    "outing": {
+      "title": "خطط طلعتك",
+      "description": "اعمل خطط لوحدك أو مع صحابك أو ليوم كامل على قد ميزانيتك.",
+      "destination": "روح للطلعات"
+    },
+    "profile": {
+      "title": "بروفايلك في طلعة",
+      "description": "تابع لوحة التحكم، وقيّم طلعاتك، واحفظ ذكرياتك بالصور.",
+      "destination": "روح للبروفايل"
+    }
+  }
+},
+"Login": {
+  "brand": "طلعة",
+  "welcome": "نورتنا تاني",
+  "subtitle": "سجّل دخولك عشان تتابع طلعاتك في إسكندرية وتوفيرك.",
+  "email": "الإيميل",
+  "emailPlaceholder": "nour@tal3a.app",
+  "password": "الباسورد",
+  "passwordPlaceholder": "اكتب الباسورد",
+  "showPassword": "إظهار الباسورد",
+  "hidePassword": "إخفاء الباسورد",
+  "forgot": "نسيت الباسورد؟",
+  "success": "تم تسجيل الدخول. بنوديك لبروفايلك…",
+  "signedIn": "تم الدخول ✓",
+  "signIn": "تسجيل الدخول",
+  "or": "أو",
+  "google": "كمّل بحساب جوجل",
+  "noAccount": "معندكش حساب؟",
+  "register": "سجّل دلوقتي",
+  "errors": {
+    "emailRequired": "اكتب إيميلك.",
+    "emailInvalid": "اكتب إيميل صح، زي name@example.com.",
+    "passwordRequired": "اكتب الباسورد.",
+    "wrongCredentials": "الإيميل أو الباسورد غلط."
+  }
+},
+"Register": {
+  "brand": "طلعة",
+  "title": "انضم لطلعة",
+  "subtitle": "اعمل حساب وابدأ خطط طلعاتك في إسكندرية.",
+  "fullName": "الاسم بالكامل",
+  "fullNamePlaceholder": "روان محمود",
+  "email": "الإيميل",
+  "emailPlaceholder": "Rowan@tal3a.app",
+  "password": "الباسورد",
+  "passwordPlaceholder": "اعمل باسورد قوي",
+  "confirm": "تأكيد الباسورد",
+  "confirmPlaceholder": "اكتبه تاني",
+  "showPassword": "إظهار الباسورد",
+  "hidePassword": "إخفاء الباسورد",
+  "success": "تصريحك جاهز. بنوديك لبروفايلك…",
+  "created": "تم إنشاء الحساب ✓",
+  "submit": "اعمل حسابي في طلعة",
+  "errors": {
+    "nameRequired": "اكتب اسمك.",
+    "emailRequired": "اكتب إيميلك.",
+    "emailInvalid": "اكتب إيميل صح، زي name@example.com.",
+    "passwordRequired": "اكتب باسورد.",
+    "passwordShort": "استخدم 6 حروف على الأقل.",
+    "confirmRequired": "اكتب الباسورد تاني.",
+    "confirmMismatch": "الباسورد مش متطابق.",
+    "emailTaken": "الإيميل ده متسجل قبل كده."
+  }
+},
+"ForgotPassword": {
+  "brand": "طلعة",
+  "imageAlt": "غروب إسكندرية",
+  "sideTitle": "كل حاجة تحت السيطرة ",
+  "sideText": "اختار باسورد جديد وارجع كمّل تخطيط طلعاتك.",
+  "title": "إعادة تعيين الباسورد",
+  "subtitle": "اكتب إيميلك واختار باسورد جديد.",
+  "email": "الإيميل",
+  "emailPlaceholder": "name@example.com",
+  "newPassword": "الباسورد الجديد",
+  "newPasswordPlaceholder": "6 حروف على الأقل",
+  "confirm": "تأكيد الباسورد الجديد",
+  "confirmPlaceholder": "اكتبه تاني",
+  "showPassword": "إظهار الباسورد",
+  "hidePassword": "إخفاء الباسورد",
+  "success": "تم تغيير الباسورد. بنوديك لتسجيل الدخول…",
+  "updated": "تم التغيير ✓",
+  "submit": "غيّر الباسورد",
+  "remembered": "افتكرته؟",
+  "backToLogin": "ارجع لتسجيل الدخول",
+  "errors": {
+    "emailRequired": "اكتب إيميلك.",
+    "emailInvalid": "اكتب إيميل صح، زي name@example.com.",
+    "passwordRequired": "اكتب باسورد جديد.",
+    "passwordShort": "استخدم 6 حروف على الأقل.",
+    "confirmRequired": "اكتب الباسورد الجديد تاني.",
+    "confirmMismatch": "الباسورد مش متطابق.",
+    "noAccount": "مفيش حساب بالإيميل ده."
+  }
+},"Map": {
+  "discover": "اكتشف المدينة",
+  "subtitle": "اعثري على الأماكن واستكشف مواقعها في أنحاء إسكندرية.",
+  "directions": "الاتجاهات",
+  "defaultArea": "الإسكندرية",
+  "showing": "عرض {count} مكان على الخريطة. الأماكن بدون إحداثيات مؤكدة غير معروضة.",
+  "sectionTitle": "خريطة إسكندرية",
+  "sectionSubtitle": "اكتشف مكانك المفضلة على الخريطة"
+}
+}

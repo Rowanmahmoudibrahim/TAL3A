@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
 import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
+import { useAuth } from "../../../context/AuthContext";
 
 const inputBase =
   "w-full rounded-button border bg-cream/60 px-4 py-3 font-body text-dark-plum outline-none transition placeholder:text-dark-plum/40 focus:ring-2 dark:bg-dark-plum dark:text-cream dark:placeholder:text-cream/40";
@@ -12,8 +13,22 @@ const inputOk =
 const inputBad =
   "border-red-500 focus:border-red-500 focus:ring-red-500/30 dark:border-red-400";
 
-/* الكلمة فوق الحقل، وحروفها بتتحرك زي الموجة كل كام ثانية */
+/* الكلمة فوق الحقل: في الإنجليزي حروفها بتتحرك زي الموجة،
+   وفي العربي بتظهر عادية (لأن تقطيع الحروف العربي بيفصلها عن بعض) */
 function WaveLabel({ htmlFor, text }) {
+  const locale = useLocale();
+
+  if (locale === "ar") {
+    return (
+      <label
+        htmlFor={htmlFor}
+        className="mb-1 flex font-body text-sm font-bold text-dark-plum dark:text-cream"
+      >
+        {text}
+      </label>
+    );
+  }
+
   return (
     <label
       htmlFor={htmlFor}
@@ -43,36 +58,62 @@ function FieldError({ children }) {
   );
 }
 
-function validate(email, password) {
+function validate({ email, password, confirm }, t) {
   const errors = {};
   if (!email.trim()) {
-    errors.email = "Enter your email.";
+    errors.email = t("errors.emailRequired");
   } else if (!/^\S+@\S+\.\S+$/.test(email)) {
-    errors.email = "Enter a valid email, like name@example.com.";
+    errors.email = t("errors.emailInvalid");
   }
   if (!password) {
-    errors.password = "Enter your password.";
+    errors.password = t("errors.passwordRequired");
+  } else if (password.length < 6) {
+    errors.password = t("errors.passwordShort");
+  }
+  if (!confirm) {
+    errors.confirm = t("errors.confirmRequired");
+  } else if (confirm !== password) {
+    errors.confirm = t("errors.confirmMismatch");
   }
   return errors;
 }
 
-export default function LoginPage() {
+export default function ForgotPasswordPage() {
+  const t = useTranslations("ForgotPassword");
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const { resetPassword } = useAuth();
+  const [form, setForm] = useState({ email: "", password: "", confirm: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [success, setSuccess] = useState(false);
 
+  function handleChange(field) {
+    return (e) => {
+      setForm({ ...form, [field]: e.target.value });
+      if (errors[field]) setErrors({ ...errors, [field]: undefined });
+    };
+  }
+
   function handleSubmit(e) {
     e.preventDefault();
     if (success) return;
-    const found = validate(email, password);
+
+    const found = validate(form, t);
     setErrors(found);
-    if (Object.keys(found).length === 0) {
-      setSuccess(true);
-      setTimeout(() => router.push("/"), 1500);
+    if (Object.keys(found).length > 0) return;
+
+    const result = resetPassword({
+      email: form.email,
+      newPassword: form.password,
+    });
+
+    if (!result.ok) {
+      setErrors({ email: t("errors.noAccount") });
+      return;
     }
+
+    setSuccess(true);
+    setTimeout(() => router.push("/login"), 1500);
   }
 
   return (
@@ -82,7 +123,7 @@ export default function LoginPage() {
         <div className="relative hidden overflow-hidden lg:block">
           <Image
             src="/login.png"
-            alt="Alexandria sunset"
+            alt={t("imageAlt")}
             fill
             priority
             sizes="(min-width: 1024px) 40vw, 0px"
@@ -90,10 +131,10 @@ export default function LoginPage() {
           />
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-dark-plum/85 to-transparent p-8 pt-24">
             <h2 className="font-heading text-3xl font-extrabold text-cream">
-              Welcome back to Tal3a
+              {t("sideTitle")}
             </h2>
             <p className="mt-2 max-w-xs font-body text-cream/85">
-              Your next outing in Alexandria is one login away.
+              {t("sideText")}
             </p>
           </div>
         </div>
@@ -103,60 +144,55 @@ export default function LoginPage() {
           <div className="w-full max-w-sm">
             <Image
               src="/logo.png"
-              alt="Tal3a"
+              alt={t("brand")}
               width={512}
               height={479}
               className="mx-auto mb-4 h-16 w-auto lg:hidden"
             />
 
             <h1 className="font-heading text-3xl font-extrabold text-royal-purple dark:text-sunny-gold">
-              Login
+              {t("title")}
             </h1>
             <p className="mt-1 font-body text-sm text-dark-plum/70 dark:text-cream/70">
-              Good to see you again.
+              {t("subtitle")}
             </p>
 
             <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
               <div>
-                <WaveLabel htmlFor="email" text="Email" />
+                <WaveLabel htmlFor="email" text={t("email")} />
                 <input
                   id="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="name@example.com"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (errors.email) setErrors({ ...errors, email: undefined });
-                  }}
+                  placeholder={t("emailPlaceholder")}
+                  value={form.email}
+                  onChange={handleChange("email")}
                   className={`${inputBase} ${errors.email ? inputBad : inputOk}`}
                 />
                 {errors.email && <FieldError>{errors.email}</FieldError>}
               </div>
 
               <div>
-                <WaveLabel htmlFor="password" text="Password" />
+                <WaveLabel htmlFor="password" text={t("newPassword")} />
                 <div className="relative">
                   <input
                     id="password"
                     type={showPassword ? "text" : "password"}
-                    autoComplete="current-password"
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
-                      if (errors.password)
-                        setErrors({ ...errors, password: undefined });
-                    }}
-                    className={`${inputBase} pr-12 ${
+                    autoComplete="new-password"
+                    placeholder={t("newPasswordPlaceholder")}
+                    value={form.password}
+                    onChange={handleChange("password")}
+                    className={`${inputBase} pe-12 ${
                       errors.password ? inputBad : inputOk
                     }`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-royal-purple dark:text-cream"
+                    aria-label={
+                      showPassword ? t("hidePassword") : t("showPassword")
+                    }
+                    className="absolute end-3 top-1/2 -translate-y-1/2 text-royal-purple dark:text-cream"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -187,13 +223,18 @@ export default function LoginPage() {
                 {errors.password && <FieldError>{errors.password}</FieldError>}
               </div>
 
-              <div className="text-right">
-                <Link
-                  href="#"
-                  className="font-body text-sm font-bold text-royal-purple hover:underline dark:text-sunny-gold"
-                >
-                  Forgot password?
-                </Link>
+              <div>
+                <WaveLabel htmlFor="confirm" text={t("confirm")} />
+                <input
+                  id="confirm"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  placeholder={t("confirmPlaceholder")}
+                  value={form.confirm}
+                  onChange={handleChange("confirm")}
+                  className={`${inputBase} ${errors.confirm ? inputBad : inputOk}`}
+                />
+                {errors.confirm && <FieldError>{errors.confirm}</FieldError>}
               </div>
 
               {success && (
@@ -201,7 +242,7 @@ export default function LoginPage() {
                   role="status"
                   className="rounded-button bg-[#EADBFA] px-4 py-2 font-body text-sm font-bold text-deep-purple dark:bg-[#3c1d63] dark:text-cream"
                 >
-                  You&apos;re in. Taking you home…
+                  {t("success")}
                 </p>
               )}
 
@@ -213,17 +254,17 @@ export default function LoginPage() {
                     : "bg-royal-purple hover:bg-deep-purple dark:bg-sunny-gold dark:text-dark-plum dark:hover:bg-sunny-gold/90"
                 }`}
               >
-                {success ? "Logged in ✓" : "Login"}
+                {success ? t("updated") : t("submit")}
               </button>
             </form>
 
             <p className="mt-6 text-center font-body text-sm text-dark-plum/70 dark:text-cream/70">
-              Don&apos;t have an account?{" "}
+              {t("remembered")}{" "}
               <Link
-                href="/register"
+                href="/login"
                 className="font-bold text-royal-purple hover:underline dark:text-sunny-gold"
               >
-                Register
+                {t("backToLogin")}
               </Link>
             </p>
           </div>

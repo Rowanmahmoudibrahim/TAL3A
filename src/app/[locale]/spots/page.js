@@ -1,9 +1,12 @@
+
 "use client";
 
-import { spotsData } from "../../data/spotsData";
-import WeatherWidget from "../../components/layout/WeatherWidget";
-import SpotsMap from "../../components/map/SpotsMap";
+import { spotsData } from "@/data/spotsData";
+import WeatherWidget from "@/components/layout/WeatherWidget";
+import SpotsMap from "@/components/map/SpotsMap";
+import { useTheme } from "@/components/layout/ThemeProvider";
 import { useMemo, useState, useEffect, useRef } from "react";
+import { useLocale, useTranslations } from "next-intl";
 
 const LAST_RESORT_IMAGE =
   "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80";
@@ -85,7 +88,10 @@ function fallbackImage(spot, seed = 0) {
     key = "cafes";
   } else if (spot.category === "Entertainment") {
     key = "cinema";
-  } else if (spot.category === "Culture" || spot.category === "Historical") {
+  } else if (
+    spot.category === "Culture" ||
+    spot.category === "Historical"
+  ) {
     key = "outings";
   }
 
@@ -181,14 +187,31 @@ const labels = {
   },
 };
 
-function money(value) {
-  if (!value) return "—";
+// Format prices according to the selected language
+function money(value, locale = "en") {
+  if (value === null || value === undefined || value === "") {
+    return "—";
+  }
 
-  return (
-    Number(value).toLocaleString("en-US", {
+  const number = Number(value);
+
+  if (!Number.isFinite(number)) {
+    return "—";
+  }
+
+  if (locale === "ar") {
+    const formatted = number.toLocaleString("ar-EG", {
       maximumFractionDigits: 2,
-    }) + " EGP"
-  );
+    });
+
+    return `${formatted} ج.م`;
+  }
+
+  const formatted = number.toLocaleString("en-US", {
+    maximumFractionDigits: 2,
+  });
+
+  return `${formatted} EGP`;
 }
 
 function isQuickPickItem(spot) {
@@ -217,8 +240,12 @@ function isQuickPickItem(spot) {
 }
 
 export default function SpotsPage() {
-  const [language, setLanguage] = useState("en");
-  const [dark, setDark] = useState(false);
+  const language = useLocale();
+  const tMap = useTranslations("Map");
+  const { resolvedTheme } = useTheme();
+
+  const dark = resolvedTheme === "dark";
+
   const [category, setCategory] = useState("All");
   const [quickOnly, setQuickOnly] = useState(false);
   const [query, setQuery] = useState("");
@@ -251,7 +278,7 @@ export default function SpotsPage() {
 
   const itemsPerPage = 9;
   const ar = language === "ar";
-  const t = labels[language];
+  const t = labels[ar ? "ar" : "en"];
 
   const handleCategoryClick = (catId) => {
     setCategory(catId);
@@ -315,13 +342,18 @@ export default function SpotsPage() {
   );
 
   const getBudgetLabel = (v) =>
-    v === "budget" ? t.budgetOption : v === "moderate" ? t.moderate : t.premium;
+    v === "budget"
+      ? t.budgetOption
+      : v === "moderate"
+        ? t.moderate
+        : t.premium;
 
   const getSpotName = (s) => (ar ? s.nameAr : s.name);
   const getSpotCategory = (s) => (ar ? s.categoryAr : s.category);
   const getAverageLabel = (s) =>
     ar ? s.averageCostLabelAr : s.averageCostLabel;
-  const getAverageNote = (s) => (ar ? s.averageCostNoteAr : s.averageCostNote);
+  const getAverageNote = (s) =>
+    ar ? s.averageCostNoteAr : s.averageCostNote;
   const getDescription = (s) => (ar ? s.descriptionAr : s.description);
   const getOpening = (s) => (ar ? s.openingHoursAr : s.openingHours);
   const getMenuItemName = (i) => (ar ? i.nameAr : i.name);
@@ -355,20 +387,11 @@ export default function SpotsPage() {
       >
         <div className="mb-7 sm:mb-10">
           <h2
-            aria-label={t.results}
-            className="text-2xl font-black leading-tight sm:text-3xl lg:text-4xl xl:text-5xl"
-          >
-            {Array.from(t.results).map((char, index) => (
-              <span
-                key={index}
-                aria-hidden="true"
-                className="wave-letter inline-block"
-                style={{ animationDelay: `${index * 0.07}s` }}
-              >
-                {char === " " ? "\u00A0" : char}
-              </span>
-            ))}
-          </h2>
+  aria-label={t.results}
+  className="text-2xl font-black leading-relaxed sm:text-3xl lg:text-4xl xl:text-5xl"
+>
+  {t.results}
+</h2>
         </div>
 
         {/* Search */}
@@ -392,7 +415,6 @@ export default function SpotsPage() {
 
         <div className="mb-8 w-full max-w-full min-w-0 overflow-x-auto overflow-y-hidden touch-pan-x scrollbar-hide pb-3 sm:mb-10">
           <div className="flex w-max min-w-full flex-nowrap gap-2.5 px-2 sm:gap-3 sm:px-15">
-            {" "}
             {categories.map((item) => (
               <button
                 key={item.id}
@@ -404,6 +426,7 @@ export default function SpotsPage() {
                 {ar ? item.ar : item.en}
               </button>
             ))}
+
             <button
               type="button"
               onClick={handleQuickPicksToggle}
@@ -421,7 +444,8 @@ export default function SpotsPage() {
           <>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-7">
               {paginatedSpots.map((spot, index) => {
-                const uniqueIdx = (safePage - 1) * itemsPerPage + index;
+                const uniqueIdx =
+                  (safePage - 1) * itemsPerPage + index;
 
                 return (
                   <article
@@ -470,8 +494,12 @@ export default function SpotsPage() {
                           {t.average}
                         </p>
 
-                        <p className="mt-1.5 break-words text-xl font-black text-royal-purple sm:text-2xl">
-                          {money(spot.averageCost)}
+                        <p
+                          className={`mt-1.5 break-words text-xl font-black sm:text-2xl ${
+                            dark ? "text-white" : "text-royal-purple"
+                          }`}
+                        >
+                          {money(spot.averageCost, language)}
                         </p>
 
                         <p className="mt-1 text-[10px] leading-5 opacity-65">
@@ -481,7 +509,9 @@ export default function SpotsPage() {
 
                       <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4 sm:pt-5">
                         <span className="text-[11px] sm:text-xs opacity-55">
-                          {spot.indoor ? "🏠 " + t.indoor : "🌿 " + t.outdoor}
+                          {spot.indoor
+                            ? "🏠 " + t.indoor
+                            : "🌿 " + t.outdoor}
                         </span>
 
                         <button
@@ -505,27 +535,28 @@ export default function SpotsPage() {
 
             {totalPages > 1 && (
               <div className="mt-8 sm:mt-12 flex flex-wrap items-center justify-center gap-2">
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                  (page) => (
-                    <button
-                      key={page}
-                      type="button"
-                      onClick={() => {
-                        setCurrentPage(page);
-                        scrollToPlaces();
-                      }}
-                      className={`h-9 w-9 sm:h-10 sm:w-10 rounded-lg sm:rounded-xl text-xs font-black transition ${
-                        safePage === page
-                          ? "bg-royal-purple text-white shadow-md"
-                          : dark
-                            ? "border border-cream/10 bg-deep-purple hover:border-royal-purple"
-                            : "border border-deep-purple/10 bg-white hover:border-royal-purple"
-                      }`}
-                    >
-                      {page}
-                    </button>
-                  ),
-                )}
+                {Array.from(
+                  { length: totalPages },
+                  (_, i) => i + 1
+                ).map((page) => (
+                  <button
+                    key={page}
+                    type="button"
+                    onClick={() => {
+                      setCurrentPage(page);
+                      scrollToPlaces();
+                    }}
+                    className={`h-9 w-9 sm:h-10 sm:w-10 rounded-lg sm:rounded-xl text-xs font-black transition ${
+                      safePage === page
+                        ? "bg-royal-purple text-white shadow-md"
+                        : dark
+                          ? "border border-cream/10 bg-deep-purple hover:border-royal-purple"
+                          : "border border-deep-purple/10 bg-white hover:border-royal-purple"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ))}
               </div>
             )}
           </>
@@ -537,7 +568,9 @@ export default function SpotsPage() {
               {t.empty}
             </h3>
 
-            <p className="mt-3 text-xs sm:text-sm opacity-60">{t.emptyText}</p>
+            <p className="mt-3 text-xs sm:text-sm opacity-60">
+              {t.emptyText}
+            </p>
 
             <button
               type="button"
@@ -585,13 +618,11 @@ export default function SpotsPage() {
 
             <div className="min-w-0">
               <h2 className="text-base font-black sm:text-lg lg:text-xl">
-                {ar ? "خريطة إسكندرية" : "Explore Alexandria"}
+                {tMap("sectionTitle")}
               </h2>
 
               <p className="mt-1 text-[10px] sm:text-xs opacity-50">
-                {ar
-                  ? "اكتشفي أماكنك المفضلة على الخريطة"
-                  : "Discover your favorite places around the city"}
+                {tMap("sectionSubtitle")}
               </p>
             </div>
           </div>
@@ -606,7 +637,9 @@ export default function SpotsPage() {
             <div className="overflow-hidden min-h-0">
               <div className="border-t-2 border-royal-purple/30 p-1.5 sm:p-3 lg:p-4">
                 <div className="w-full min-w-0 overflow-hidden rounded-xl sm:rounded-2xl">
-                  <SpotsMap spots={spotsData} />
+                  {isMapOpen && (
+                    <SpotsMap key="spots-map" spots={spotsData} />
+                  )}
                 </div>
               </div>
             </div>
@@ -625,7 +658,9 @@ export default function SpotsPage() {
             role="dialog"
             aria-modal="true"
             className={`my-auto max-h-[94dvh] sm:max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl sm:rounded-3xl shadow-2xl ${
-              dark ? "bg-deep-purple text-cream" : "bg-cream text-dark-plum"
+              dark
+                ? "bg-deep-purple text-cream"
+                : "bg-cream text-dark-plum"
             }`}
             onClick={(e) => e.stopPropagation()}
           >
@@ -637,7 +672,11 @@ export default function SpotsPage() {
                 }
                 alt={getSpotName(selectedSpot)}
                 onError={(e) =>
-                  handleSpotImageError(e, selectedSpot, selectedSpotIndex)
+                  handleSpotImageError(
+                    e,
+                    selectedSpot,
+                    selectedSpotIndex
+                  )
                 }
                 className="h-full w-full object-cover"
               />
@@ -671,8 +710,12 @@ export default function SpotsPage() {
                     {t.average}
                   </p>
 
-                  <p className="mt-2 break-words text-xl sm:text-2xl font-black text-royal-purple">
-                    {money(selectedSpot.averageCost)}
+                  <p
+                    className={`mt-2 break-words text-xl sm:text-2xl font-black ${
+                      dark ? "text-white" : "text-royal-purple"
+                    }`}
+                  >
+                    {money(selectedSpot.averageCost, language)}
                   </p>
 
                   <p className="mt-2 text-[10px] sm:text-xs leading-5 opacity-65">
@@ -705,20 +748,35 @@ export default function SpotsPage() {
                           {t.student}
                         </p>
 
-                        <p className="mt-1 text-lg sm:text-xl font-black text-royal-purple">
-                          {money(selectedSpot.ticketPrices.egyptianStudent)}
+                        <p
+                          className={`mt-1 text-lg sm:text-xl font-black ${
+                            dark ? "text-white" : "text-royal-purple"
+                          }`}
+                        >
+                          {money(
+                            selectedSpot.ticketPrices.egyptianStudent,
+                            language
+                          )}
                         </p>
                       </div>
                     )}
 
-                    {selectedSpot.ticketPrices.egyptianAdult !== undefined && (
+                    {selectedSpot.ticketPrices.egyptianAdult !==
+                      undefined && (
                       <div>
                         <p className="text-[10px] sm:text-xs opacity-60">
                           {t.adult}
                         </p>
 
-                        <p className="mt-1 text-lg sm:text-xl font-black text-royal-purple">
-                          {money(selectedSpot.ticketPrices.egyptianAdult)}
+                        <p
+                          className={`mt-1 text-lg sm:text-xl font-black ${
+                            dark ? "text-white" : "text-royal-purple"
+                          }`}
+                        >
+                          {money(
+                            selectedSpot.ticketPrices.egyptianAdult,
+                            language
+                          )}
                         </p>
                       </div>
                     )}
@@ -728,7 +786,9 @@ export default function SpotsPage() {
 
               {selectedSpot.menu && selectedSpot.menu.length > 0 && (
                 <div className="mt-5 sm:mt-6">
-                  <h3 className="text-sm sm:text-base font-black">{t.menu}</h3>
+                  <h3 className="text-sm sm:text-base font-black">
+                    {t.menu}
+                  </h3>
 
                   <div className="mt-3 sm:mt-4 overflow-hidden rounded-xl sm:rounded-2xl border border-royal-purple/15">
                     {selectedSpot.menu.map((item, index) => (
@@ -752,8 +812,12 @@ export default function SpotsPage() {
                           </p>
                         </div>
 
-                        <p className="shrink-0 text-sm sm:text-base font-black text-royal-purple">
-                          {money(item.price)}
+                        <p
+                          className={`shrink-0 text-sm sm:text-base font-black ${
+                            dark ? "text-white" : "text-royal-purple"
+                          }`}
+                        >
+                          {money(item.price, language)}
                         </p>
                       </div>
                     ))}
@@ -762,7 +826,9 @@ export default function SpotsPage() {
               )}
 
               <div className="mt-5 sm:mt-6 rounded-xl sm:rounded-2xl bg-sunny-gold/15 p-3 sm:p-4">
-                <p className="text-xs sm:text-sm font-black">{t.estimated}</p>
+                <p className="text-xs sm:text-sm font-black">
+                  {t.estimated}
+                </p>
 
                 <p className="mt-2 text-xs sm:text-sm leading-6">
                   {getAverageNote(selectedSpot)}
