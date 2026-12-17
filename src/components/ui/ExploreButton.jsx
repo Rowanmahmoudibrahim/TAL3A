@@ -1,13 +1,17 @@
+"use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 
 export default function ExploreButton() {
+  const t = useTranslations("Footer");
+
   return (
     <Link
       href="/login"
       className="flex justify-center gap-2 items-center mx-auto shadow-xl text-lg bg-[#EBA52F] backdrop-blur-md lg:font-semibold isolation-auto border-cream before:absolute before:w-full before:transition-all before:duration-700 before:-left-full before:hover:left-0 before:rounded-full before:bg-royal-purple hover:text-cream before:-z-10 before:aspect-square before:hover:scale-150 before:hover:duration-700 relative z-10 px-4 py-2 overflow-hidden border-2 rounded-full group text-deep-purple"
     >
-      Get Started
+      {t("getStarted")}
 
       <svg
         className="w-8 h-8 justify-end group-hover:rotate-90 group-hover:bg-cream text-cream ease-linear duration-300 rounded-full border border-deep-purple group-hover:border-none p-2 rotate-45"
