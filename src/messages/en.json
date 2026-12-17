@@ -164,8 +164,8 @@
     "sectionSubtitle": "Discover your favorite places around the city"
   },
   "Outing": {
-    "heroLine1": "Pick your vibe.",
-    "heroLine2": "Plan your tal3a.",
+    "heroLine1": "Pick your vibe",
+    "heroLine2": "Plan your tal3a",
     "heroSubtitle": "Tell us who’s going and how much you’d like to spend, and we’ll build the outing.",
     "errors": {
       "budgetRequired": "Enter your budget first"
