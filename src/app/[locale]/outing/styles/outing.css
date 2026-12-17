@@ -1,0 +1,22 @@
+/* حركات صفحة Outing - CSS عادي. كل الكلاسات بتبدأ بـ out- */
+@keyframes out-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes out-word{to{opacity:1;transform:none}}
+@keyframes out-pulse{0%,100%{box-shadow:0 10px 24px rgba(121,54,181,.4),0 0 0 0 rgba(121,54,181,.5)}50%{box-shadow:0 10px 24px rgba(121,54,181,.4),0 0 0 14px rgba(121,54,181,0)}}
+@keyframes out-spark{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(20deg) scale(1.3)}}
+@keyframes out-wiggle{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.12)}75%{transform:rotate(10deg) scale(1.12)}}
+.out-rise{animation:out-rise .7s backwards}
+@keyframes out-card{from{opacity:0;transform:translateY(26px) rotate(3deg)}to{opacity:1;transform:none}}
+.out-card{animation:out-card .65s backwards}
+.out-word{display:inline-block;opacity:0;transform:translateY(26px) rotate(3deg);animation:out-word .65s forwards}
+.out-pulse{animation:out-pulse 2.4s ease-in-out infinite}
+.out-pulse svg{animation:out-spark 2.2s ease-in-out infinite}
+.out-mode:hover .out-ico{animation:out-wiggle .6s}
+.out-shine{position:relative;overflow:hidden}
+.out-shine::after{content:"";position:absolute;top:0;left:-120%;width:55%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .6s}
+.out-shine:hover::after{left:140%}
+@media (prefers-reduced-motion:reduce){.out-rise,.out-word,.out-card,.out-pulse,.out-pulse svg{animation:none;opacity:1;transform:none}}
+
+/* من الزيارة التانية: نوقف حركة الدخول بس (العنوان والكروت) */
+.no-anim .out-rise,
+.no-anim .out-word,
+.no-anim .out-card{animation:none;opacity:1;transform:none}

@@ -27,140 +27,237 @@
     }
   },
   "Navbar": {
-      "brand": "Tal3a",
-
-  "home": "Home",
-  "spots": "Spots",
-  "outing": "Outing",
-  "profile": "Profile",
-  "login": "Login",
-  "language": "Language",
-  "openMenu": "Open menu",
-  "closeMenu": "Close menu",
-  "toggleTheme": "Toggle theme",
-  "tagline": "Plan your outings in Alexandria within your budget."
-},
-"Footer": {
-  "brand": "Tal3a",
-  "ctaTitle": "Ready for your next adventure?",
-  "ctaSubtitle": "Let's make every day count!",
-  "getStarted": "Get Started",
-  "rights": "© 2026 TAL3A. All rights reserved.",
-  "terms": "Terms of Service",
-  "privacy": "Privacy Policy",
-  "contact": "Contact Us"
-},
-"Features": {
-  "label": "The Tal3a Experience",
-  "titleLine1": "Your Next Favorite Day",
-  "titleLine2": "Starts Here.",
-  "items": {
-    "spots": {
-      "title": "Explore Alex Spots",
-      "description": "Discover Alexandria's best cafés, sea views, and hidden gems.",
-      "destination": "Go to Spots"
+    "brand": "Tal3a",
+    "home": "Home",
+    "spots": "Spots",
+    "outing": "Outing",
+    "profile": "Profile",
+    "login": "Login",
+    "language": "Language",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "toggleTheme": "Toggle theme",
+    "tagline": "Plan your outings in Alexandria within your budget."
+  },
+  "Footer": {
+    "brand": "Tal3a",
+    "ctaTitle": "Ready for your next adventure?",
+    "ctaSubtitle": "Let's make every day count!",
+    "getStarted": "Get Started",
+    "rights": "© 2026 TAL3A. All rights reserved.",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "contact": "Contact Us"
+  },
+  "Features": {
+    "label": "The Tal3a Experience",
+    "titleLine1": "Your Next Favorite Day",
+    "titleLine2": "Starts Here.",
+    "items": {
+      "spots": {
+        "title": "Explore Alex Spots",
+        "description": "Discover Alexandria's best cafés, sea views, and hidden gems.",
+        "destination": "Go to Spots"
+      },
+      "outing": {
+        "title": "Plan Your Outing",
+        "description": "Build solo, group, or day-trip plans that fit your budget.",
+        "destination": "Go to Outing"
+      },
+      "profile": {
+        "title": "Your Tal3a Profile",
+        "description": "Track your dashboard, rate outings, and save photo memories.",
+        "destination": "Go to Profile"
+      }
+    }
+  },
+  "Login": {
+    "brand": "Tal3a",
+    "welcome": "Welcome Back",
+    "subtitle": "Sign in to track your Alexandria outings and savings.",
+    "email": "Email",
+    "emailPlaceholder": "nour@tal3a.app",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "forgot": "Forgot password?",
+    "success": "You're in. Taking you to your profile…",
+    "signedIn": "Signed in ✓",
+    "signIn": "Sign In",
+    "or": "or",
+    "google": "Continue with Google",
+    "noAccount": "Don't have an account?",
+    "register": "Register",
+    "errors": {
+      "emailRequired": "Enter your email.",
+      "emailInvalid": "Enter a valid email, like name@example.com.",
+      "passwordRequired": "Enter your password.",
+      "wrongCredentials": "Wrong email or password."
+    }
+  },
+  "Register": {
+    "brand": "Tal3a",
+    "title": "Join TAL3A",
+    "subtitle": "Make an account and start planning your outings in Alexandria.",
+    "fullName": "Full Name",
+    "fullNamePlaceholder": "Rowan Mahmoud",
+    "email": "Email",
+    "emailPlaceholder": "Rowan@tal3a.app",
+    "password": "Password",
+    "passwordPlaceholder": "Create a strong password",
+    "confirm": "Confirm password",
+    "confirmPlaceholder": "Enter it again",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "success": "Your pass is ready. Taking you to your profile…",
+    "created": "Pass created ✓",
+    "submit": "Create My TAL3A account",
+    "errors": {
+      "nameRequired": "Enter your name.",
+      "emailRequired": "Enter your email.",
+      "emailInvalid": "Enter a valid email, like name@example.com.",
+      "passwordRequired": "Enter a password.",
+      "passwordShort": "Use at least 6 characters.",
+      "confirmRequired": "Re-enter your password.",
+      "confirmMismatch": "Passwords don't match.",
+      "emailTaken": "This email is already registered."
+    }
+  },
+  "ForgotPassword": {
+    "brand": "Tal3a",
+    "imageAlt": "Alexandria sunset",
+    "sideTitle": "No worries",
+    "sideText": "Choose a new password and get back to planning your outings.",
+    "title": "Reset password",
+    "subtitle": "Enter your email and choose a new password.",
+    "email": "Email",
+    "emailPlaceholder": "name@example.com",
+    "newPassword": "New password",
+    "newPasswordPlaceholder": "At least 6 characters",
+    "confirm": "Confirm new password",
+    "confirmPlaceholder": "Enter it again",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "success": "Password updated. Taking you to login…",
+    "updated": "Password updated ✓",
+    "submit": "Reset password",
+    "remembered": "Remembered it?",
+    "backToLogin": "Back to login",
+    "errors": {
+      "emailRequired": "Enter your email.",
+      "emailInvalid": "Enter a valid email, like name@example.com.",
+      "passwordRequired": "Enter a new password.",
+      "passwordShort": "Use at least 6 characters.",
+      "confirmRequired": "Re-enter your new password.",
+      "confirmMismatch": "Passwords don't match.",
+      "noAccount": "No account found with this email."
+    }
+  },
+  "Map": {
+    "discover": "DISCOVER THE CITY",
+    "subtitle": "Find places and explore their locations across Alexandria.",
+    "directions": "Get directions",
+    "defaultArea": "Alexandria",
+    "showing": "Showing {count} mapped places. Places without verified coordinates are not displayed.",
+    "sectionTitle": "Explore Alexandria",
+    "sectionSubtitle": "Discover your favorite places around the city"
+  },
+  "Outing": {
+    "heroLine1": "Pick your vibe",
+    "heroLine2": "Plan your tal3a",
+    "heroSubtitle": "Tell us who’s going and how much you’d like to spend, and we’ll build the outing.",
+    "errors": {
+      "budgetRequired": "Enter your budget first"
     },
-    "outing": {
-      "title": "Plan Your Outing",
-      "description": "Build solo, group, or day-trip plans that fit your budget.",
-      "destination": "Go to Outing"
+    "toast": {
+      "saved": "Saved to your Tal’aty ✓"
     },
-    "profile": {
-      "title": "Your Tal3a Profile",
-      "description": "Track your dashboard, rate outings, and save photo memories.",
-      "destination": "Go to Profile"
+    "disclaimer": "Places, prices and map positions are sample data until the real spots file is linked.",
+    "modes": {
+      "tablistLabel": "Outing type",
+      "solo": {
+        "title": "Solo",
+        "text": "Just me and my budget"
+      },
+      "group": {
+        "title": "Group",
+        "text": "Everyone’s budget, one plan"
+      },
+      "daytrip": {
+        "title": "Day trip",
+        "text": "Alex in a day, home by night, back and forth"
+      }
+    },
+    "form": {
+      "groupTitle": "Who’s coming?",
+      "groupSubtitle": "Add everyone with their own budget.",
+      "nameLabel": "Name",
+      "budgetLabel": "Budget",
+      "budgetInputLabel": "Budget in EGP",
+      "removePerson": "Remove",
+      "defaultFriend": "Friend {number}",
+      "addPerson": "+ Add a person",
+      "lowestBudget": "The plan runs on the lowest budget: {amount}",
+      "soloTitle": "Your budget",
+      "dayTitle": "Day budget",
+      "budgetSubtitle": "Type any amount in EGP and we’ll pick places that fit it.",
+      "currency": "EGP",
+      "arrivePrompt": "What time will you arrive in Alexandria?",
+      "submit": "Plan my tal3a"
+    },
+    "result": {
+      "badge": "YOUR PLAN IS READY",
+      "titles": {
+        "daytrip": "Your Alex day",
+        "group": "Your group outing",
+        "solo": "Your outing"
+      },
+      "arrive": "Arrive {time}",
+      "peopleCount": "{count, plural, one {# person} other {# people}}",
+      "stopsCount": "{count, plural, one {# stop} other {# stops}}",
+      "perPerson": "per person",
+      "yourBudget": "your budget",
+      "currency": "EGP",
+      "free": "Free",
+      "breakdown": {
+        "places": "Places {amount}",
+        "transport": "Transport {amount}",
+        "spare": "Spare for extras {amount}",
+        "tightBudget": "Tight budget: these are the cheapest options, so the total is a little above it.",
+        "switchedTransport": "We switched to {mode} to fit your budget."
+      },
+      "stopsTitle": {
+        "daytrip": "Your day, in order",
+        "default": "Your plan"
+      },
+      "slots": {
+        "arrive": "Arrival",
+        "breakfast": "Breakfast",
+        "visit": "Visit",
+        "sea": "Sea breeze",
+        "lunch": "Lunch",
+        "dessert": "Dessert",
+        "leave": "Heading back"
+      },
+      "transportLabels": {
+        "walk": "Walking",
+        "micro": "Microbus",
+        "taxi": "Taxi"
+      },
+      "transportationRow": "Transportation",
+      "openMaps": "Open in Google Maps",
+      "gettingAround": "Getting around",
+      "ridesSummary": "{ridesCount} · {cost}",
+      "ridesCount": "{count, plural, one {# ride} other {# rides}}",
+      "perRide": "~{fare}/ride",
+      "onTheMap": "On the map",
+      "openWholeRoute": "Open the whole route",
+      "actions": {
+        "save": "Add Tal3ty",
+        "shuffle": "Find Another Tal3a",
+        "edit": "Edit Cost"
+      }
     }
   }
-},
-"Login": {
-  "brand": "Tal3a",
-  "welcome": "Welcome Back",
-  "subtitle": "Sign in to track your Alexandria outings and savings.",
-  "email": "Email",
-  "emailPlaceholder": "nour@tal3a.app",
-  "password": "Password",
-  "passwordPlaceholder": "Enter your password",
-  "showPassword": "Show password",
-  "hidePassword": "Hide password",
-  "forgot": "Forgot password?",
-  "success": "You're in. Taking you to your profile…",
-  "signedIn": "Signed in ✓",
-  "signIn": "Sign In",
-  "or": "or",
-  "google": "Continue with Google",
-  "noAccount": "Don't have an account?",
-  "register": "Register",
-  "errors": {
-    "emailRequired": "Enter your email.",
-    "emailInvalid": "Enter a valid email, like name@example.com.",
-    "passwordRequired": "Enter your password.",
-    "wrongCredentials": "Wrong email or password."
-  }
-},"Register": {
-  "brand": "Tal3a",
-  "title": "Join TAL3A",
-  "subtitle": "Make an account and start planning your outings in Alexandria.",
-  "fullName": "Full Name",
-  "fullNamePlaceholder": "Rowan Mahmoud",
-  "email": "Email",
-  "emailPlaceholder": "Rowan@tal3a.app",
-  "password": "Password",
-  "passwordPlaceholder": "Create a strong password",
-  "confirm": "Confirm password",
-  "confirmPlaceholder": "Enter it again",
-  "showPassword": "Show password",
-  "hidePassword": "Hide password",
-  "success": "Your pass is ready. Taking you to your profile…",
-  "created": "Pass created ✓",
-  "submit": "Create My TAL3A account",
-  "errors": {
-    "nameRequired": "Enter your name.",
-    "emailRequired": "Enter your email.",
-    "emailInvalid": "Enter a valid email, like name@example.com.",
-    "passwordRequired": "Enter a password.",
-    "passwordShort": "Use at least 6 characters.",
-    "confirmRequired": "Re-enter your password.",
-    "confirmMismatch": "Passwords don't match.",
-    "emailTaken": "This email is already registered."
-  }
-},
-"ForgotPassword": {
-  "brand": "Tal3a",
-  "imageAlt": "Alexandria sunset",
-  "sideTitle": "No worries",
-  "sideText": "Choose a new password and get back to planning your outings.",
-  "title": "Reset password",
-  "subtitle": "Enter your email and choose a new password.",
-  "email": "Email",
-  "emailPlaceholder": "name@example.com",
-  "newPassword": "New password",
-  "newPasswordPlaceholder": "At least 6 characters",
-  "confirm": "Confirm new password",
-  "confirmPlaceholder": "Enter it again",
-  "showPassword": "Show password",
-  "hidePassword": "Hide password",
-  "success": "Password updated. Taking you to login…",
-  "updated": "Password updated ✓",
-  "submit": "Reset password",
-  "remembered": "Remembered it?",
-  "backToLogin": "Back to login",
-  "errors": {
-    "emailRequired": "Enter your email.",
-    "emailInvalid": "Enter a valid email, like name@example.com.",
-    "passwordRequired": "Enter a new password.",
-    "passwordShort": "Use at least 6 characters.",
-    "confirmRequired": "Re-enter your new password.",
-    "confirmMismatch": "Passwords don't match.",
-    "noAccount": "No account found with this email."
-  }
-},
-"Map": {
-  "discover": "DISCOVER THE CITY",
-  "subtitle": "Find places and explore their locations across Alexandria.",
-  "directions": "Get directions",
-  "defaultArea": "Alexandria",
-  "showing": "Showing {count} mapped places. Places without verified coordinates are not displayed.",
-  "sectionTitle": "Explore Alexandria",
-  "sectionSubtitle": "Discover your favorite places around the city"
-}
 }
