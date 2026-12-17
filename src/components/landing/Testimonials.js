@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
+// لو الصور جوه فولدر فرعي في public غيّري المسار مثلاً إلى "/images/mark-photo.jpg"
 const testimonials = [
-  { id: 1, key: "mark", image: "mark-photo.jpg" },
-  { id: 2, key: "einstein", image: "Albert Einstein-photo.jpg" },
-  { id: 3, key: "magdi", image: "Magdi Yacoub-photo.jpg" },
+  { id: 1, key: "mark", image: "/mark-photo.jpg" },
+  { id: 2, key: "einstein", image: "/Albert Einstein-photo.jpg" },
+  { id: 3, key: "magdi", image: "/Magdi Yacoub-photo.jpg" },
 ];
 
 // شكل كل كارت وهو متكوم (md وفوق بس)

@@ -15,3 +15,8 @@
 .out-shine::after{content:"";position:absolute;top:0;left:-120%;width:55%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .6s}
 .out-shine:hover::after{left:140%}
 @media (prefers-reduced-motion:reduce){.out-rise,.out-word,.out-card,.out-pulse,.out-pulse svg{animation:none;opacity:1;transform:none}}
+
+/* من الزيارة التانية: نوقف حركة الدخول بس (العنوان والكروت) */
+.no-anim .out-rise,
+.no-anim .out-word,
+.no-anim .out-card{animation:none;opacity:1;transform:none}
