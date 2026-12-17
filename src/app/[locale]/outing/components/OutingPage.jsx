@@ -4,10 +4,9 @@ import { Fragment, useMemo, useRef, useState } from "react";
 import ModeCards from "./ModeCards";
 import InputForm from "./InputForm";
 import PlanResult from "./PlanResult";
-import Waves from "./Waves";
 import { getSpots } from "../lib/spots";
 import { buildPlan, SLOT_LABEL } from "../lib/planner";
-import { addTalaty } from "../../../../lib/storage";
+import { addTalaty } from "@/lib/storage";
 import "../styles/outing.css";
 
 // الصفحة الرئيسية: بتحتفظ بالـ state وبتربط الأجزاء ببعض
@@ -78,8 +77,6 @@ export default function OutingPage() {
           </p>
         </section>
       </div>
-
-      <Waves />
 
       <div className="mx-auto max-w-6xl px-5 pb-20">
         <ModeCards mode={mode} onChange={changeMode} />
