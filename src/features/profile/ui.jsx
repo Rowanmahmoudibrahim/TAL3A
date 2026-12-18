@@ -1,7 +1,7 @@
-
 "use client";
 
 import { useState } from "react";
+import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
 export const card =
@@ -23,17 +23,27 @@ export const btn = {
 
 export const accent = "text-royal-purple dark:text-sunny-gold";
 
+// بدل TYPES القديمة
+export function useTypes() {
+  const t = useTranslations("Profile.types");
+
+  return {
+    solo: t("solo"),
+    group: t("group"),
+    sadrod: t("sadrod"),
+  };
+}
 export const TYPES = {
   solo: "Solo",
   group: "Group",
-  sadrod: "Sad Rad",
+  sadrod: "Day Trip",
 };
 
-export const formatDate = (d) => {
+export const formatDate = (d, locale = "en") => {
   const date = new Date(d);
 
   return d && !Number.isNaN(date.getTime())
-    ? date.toLocaleDateString("en-US", {
+    ? date.toLocaleDateString(locale === "ar" ? "ar-EG" : "en-US", {
         month: "short",
         day: "2-digit",
         year: "numeric",
@@ -41,6 +51,17 @@ export const formatDate = (d) => {
       })
     : "";
 };
+export const digits = (v, locale) =>
+  locale === "ar"
+    ? String(v).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d])
+    : String(v);
+
+export const formatMonth = (d, locale = "en") =>
+  new Date(d).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 
 export function Page({ children, narrow }) {
   return (
@@ -111,19 +132,24 @@ export function Photo({ src, alt = "", className = "" }) {
   );
 }
 
-// Stars
-export const Stars = ({ value }) =>
-  value == null ? null : (
+export const Stars = ({ value }) => {
+  const t = useTranslations("Profile");
+  const locale = useLocale();
+
+  if (value == null) return null;
+
+  return (
     <span
       className="font-bold"
-      aria-label={`Rated ${value} out of 5`}
+      aria-label={t("rated", { value: digits(value, locale) })}
     >
       <span className="text-sunny-gold" aria-hidden>
         {"★".repeat(Math.max(0, Math.min(5, Math.round(value))))}
       </span>{" "}
-      {value}/5
+      {digits(value, locale)}/{digits(5, locale)}
     </span>
   );
+};
 
 // Empty State
 export function Empty({ icon, title, text, href, action }) {

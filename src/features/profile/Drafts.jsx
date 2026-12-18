@@ -1,7 +1,21 @@
 "use client";
 import { Link, useRouter } from "@/i18n/navigation";
+import { useTranslations, useLocale } from "next-intl";
 import { useTal3aData, updateTrip, deleteTrip } from "./data";
-import { Page, Loading, Back, Title, Empty, TYPES, card, soft, btn, accent, formatDate } from "./ui";
+import {
+  Page,
+  Loading,
+  Back,
+  Title,
+  Empty,
+  useTypes,
+  card,
+  soft,
+  btn,
+  accent,
+  formatDate,
+  digits,
+} from "./ui";
 
 const ANIMATIONS = `
 @keyframes tal3aCardIn {
@@ -22,14 +36,18 @@ const ANIMATIONS = `
 `;
 
 function RouteStrip({ places = [] }) {
+  const t = useTranslations("Drafts");
+  const locale = useLocale();
   const stops = places.filter((p) => !p.transit);
 
   if (!stops.length) return null;
 
   return (
     <div className={`${soft} min-w-0 overflow-hidden p-3 sm:p-4`}>
-      <p className={`text-[10px] font-bold tracking-wide ${accent}`}>
-        OUTING ROUTE • ORDER OF VISIT
+      <p
+        className={`text-[10px] font-bold leading-relaxed tracking-wide ${accent}`}
+      >
+        {t("routeLabel")}
       </p>
 
       <div className="mt-3 overflow-x-auto pb-1">
@@ -48,8 +66,8 @@ function RouteStrip({ places = [] }) {
                 <span
                   aria-hidden
                   className={`absolute top-3 h-0.5 bg-royal-purple/25 ${
-                    i === 0 ? "left-1/2" : "left-0"
-                  } ${i === stops.length - 1 ? "right-1/2" : "right-0"}`}
+                    i === 0 ? "start-1/2" : "start-0"
+                  } ${i === stops.length - 1 ? "end-1/2" : "end-0"}`}
                 />
 
                 <span
@@ -59,7 +77,7 @@ function RouteStrip({ places = [] }) {
                       : "border-royal-purple bg-sunny-gold text-dark-plum"
                   }`}
                 >
-                  {i + 1}
+                  {digits(i + 1, locale)}
                 </span>
 
                 <div
@@ -67,9 +85,11 @@ function RouteStrip({ places = [] }) {
                     purpleDot ? "border-sunny-gold" : "border-royal-purple"
                   }`}
                 >
-                  <small className={`block font-bold ${accent}`}>
-                    Stop {i + 1}
-                    {p.time && ` • ${p.time}`}
+                  <small
+                    className={`block font-bold leading-relaxed ${accent}`}
+                  >
+                    {t("stop", { number: digits(i + 1, locale) })}
+                    {p.time && ` • ${digits(p.time, locale)}`}
                   </small>
 
                   <b className="block truncate" title={p.name}>
@@ -86,84 +106,97 @@ function RouteStrip({ places = [] }) {
 }
 
 export default function Drafts() {
+  const t = useTranslations("Drafts");
+  const TYPES = useTypes();
+  const locale = useLocale();
   const data = useTal3aData();
   const router = useRouter();
+
   if (!data) return <Loading />;
 
-  const drafts = data.trips.filter((t) => t.status === "draft");
+  const drafts = data.trips.filter((trip) => trip.status === "draft");
 
   const goNow = (id) => {
-    updateTrip(id, (t) => ({ ...t, status: "active" }));
+    updateTrip(id, (trip) => ({ ...trip, status: "active" }));
     router.push(`/profile/${id}`);
   };
 
   return (
     <Page>
       <style>{ANIMATIONS}</style>
-      <Back />
-      <Title en="Drafts" />
-      <p className="mt-1 text-sm opacity-75">
-        Plans you saved from the Outing page, waiting for you to go.
-      </p>
+      <Back>{t("back")}</Back>
+      <Title en={t("title")} />
+      <p className="mt-1 text-sm opacity-75">{t("subtitle")}</p>
 
       {!drafts.length ? (
         <Empty
           icon="📝"
-          title="No drafts yet"
-          text="Plan an outing and press “Save as Draft” to keep it here."
+          title={t("emptyTitle")}
+          text={t("emptyText")}
           href="/outing"
-          action="Plan an Outing"
+          action={t("emptyAction")}
         />
       ) : (
         <ul className="mt-5 grid grid-cols-1 gap-4 sm:mt-6 sm:gap-5 lg:gap-6">
-          {drafts.map((t, i) => (
+          {drafts.map((trip, i) => (
             <li
-              key={t.id}
+              key={trip.id}
               className={`tal3a-card ${card} flex min-w-0 flex-col overflow-hidden rounded-3xl border-[3px] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl`}
-              style={{ animation: `tal3aCardIn 0.6s ease-out ${i * 0.1}s both` }}
+              style={{
+                animation: `tal3aCardIn 0.6s ease-out ${i * 0.1}s both`,
+              }}
             >
               <div className="flex min-w-0 flex-1 flex-col gap-2 p-3 sm:p-4">
-                <span className={`text-xs font-bold ${accent}`}>
-                  {TYPES[t.type] ?? "Outing"}
-                  <span className="ml-2 rounded-full bg-sunny-gold px-2 py-0.5 text-dark-plum">
-                    Draft
+                <span
+                  className={`text-xs font-bold leading-relaxed ${accent}`}
+                >
+                  {TYPES[trip.type] ?? t("outing")}
+                  <span className="ms-2 rounded-full bg-sunny-gold px-2 py-0.5 leading-relaxed text-dark-plum">
+                    {t("draft")}
                   </span>
                 </span>
 
-                <h3 className="break-words text-lg">{t.title}</h3>
+                <h3 className="break-words text-lg">{trip.title}</h3>
 
-                {t.date && (
-                  <p className="text-sm opacity-75">{formatDate(t.date)}</p>
+                {trip.date && (
+                  <p className="text-sm opacity-75">
+                    {formatDate(trip.date, locale)}
+                  </p>
                 )}
 
-                <RouteStrip places={t.places} />
+                <RouteStrip places={trip.places} />
 
-                {t.planned != null && (
-                  <p className="text-sm">Planned cost: {t.planned} EGP (estimate)</p>
+                {trip.planned != null && (
+                  <p className="text-sm">
+                    {t("plannedCost", {
+                      amount: digits(trip.planned, locale),
+                    })}
+                  </p>
                 )}
 
                 <div className="mt-auto flex flex-col gap-2 pt-2 sm:flex-row sm:justify-end">
                   <button
                     className={`${btn.gold} w-full text-center sm:w-auto`}
-                    onClick={() => goNow(t.id)}
+                    onClick={() => goNow(trip.id)}
                   >
-                    Go now
+                    {t("goNow")}
                   </button>
 
                   <Link
-                    href={`/profile/${t.id}`}
+                    href={`/profile/${trip.id}`}
                     className={`${btn.line} w-full text-center sm:w-auto`}
                   >
-                    View plan
+                    {t("viewPlan")}
                   </Link>
 
                   <button
                     className={`${btn.line} w-full text-center sm:w-auto`}
                     onClick={() =>
-                      window.confirm("Delete this draft?") && deleteTrip(t.id)
+                      window.confirm(t("deleteConfirm")) &&
+                      deleteTrip(trip.id)
                     }
                   >
-                    Delete
+                    {t("delete")}
                   </button>
                 </div>
               </div>

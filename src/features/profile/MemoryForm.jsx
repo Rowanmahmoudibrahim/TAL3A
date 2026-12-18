@@ -1,9 +1,9 @@
-
 "use client";
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
+import { useTranslations, useLocale } from "next-intl";
 import { useTal3aData, saveMemory, compress } from "./data";
 import {
   Page,
@@ -15,6 +15,7 @@ import {
   soft,
   field,
   btn,
+  formatDate,
 } from "./ui";
 
 // Animations
@@ -60,12 +61,14 @@ export default function MemoryForm() {
 }
 
 function Fields({ data: { trips, profile }, existing, tripId }) {
+  const t = useTranslations("MemoryForm");
+  const locale = useLocale();
   const router = useRouter();
 
   const [form, setForm] = useState(
     () =>
       existing ?? {
-        tripId: trips.some((t) => t.id === tripId)
+        tripId: trips.some((tr) => tr.id === tripId)
           ? tripId
           : trips[0]?.id ?? "",
         photo: "",
@@ -81,11 +84,11 @@ function Fields({ data: { trips, profile }, existing, tripId }) {
   const set = (key, value) =>
     setForm((f) => ({ ...f, [key]: value }));
 
-  const trip = trips.find((t) => t.id === form.tripId);
+  const trip = trips.find((tr) => tr.id === form.tripId);
 
   // Remove duplicated outings by ID
   const uniqueTrips = [
-    ...new Map(trips.map((t) => [t.id, t])).values(),
+    ...new Map(trips.map((tr) => [tr.id, tr])).values(),
   ];
 
   // Get unique place names
@@ -118,13 +121,13 @@ function Fields({ data: { trips, profile }, existing, tripId }) {
   if (!trips.length) {
     return (
       <Page narrow>
-        <Back />
+        <Back>{t("back")}</Back>
         <Empty
           icon="🏖️"
-          title="Save an outing first"
-          text="Every memory belongs to an outing."
+          title={t("saveOutingFirst")}
+          text={t("saveOutingText")}
           href="/outing"
-          action="Plan an Outing"
+          action={t("planOuting")}
         />
       </Page>
     );
@@ -133,18 +136,15 @@ function Fields({ data: { trips, profile }, existing, tripId }) {
   async function pick(file) {
     if (!file) return;
 
-    if (
-      !file.type.startsWith("image/") ||
-      file.size > 10e6
-    ) {
-      return setError("Choose an image up to 10MB.");
+    if (!file.type.startsWith("image/") || file.size > 10e6) {
+      return setError(t("errors.badImage"));
     }
 
     try {
       set("photo", await compress(file));
       setError("");
     } catch {
-      setError("Couldn't read that image. Try a JPG or PNG.");
+      setError(t("errors.readImage"));
     }
   }
 
@@ -152,7 +152,7 @@ function Fields({ data: { trips, profile }, existing, tripId }) {
     e.preventDefault();
 
     if (!form.photo) {
-      return setError("Add a photo before saving.");
+      return setError(t("errors.needPhoto"));
     }
 
     try {
@@ -163,9 +163,7 @@ function Fields({ data: { trips, profile }, existing, tripId }) {
 
       router.push(`/profile/${form.tripId}/memories`);
     } catch {
-      setError(
-        "Browser storage is full. Delete a memory and try again."
-      );
+      setError(t("errors.storageFull"));
     }
   }
 
@@ -173,7 +171,7 @@ function Fields({ data: { trips, profile }, existing, tripId }) {
     <Page narrow>
       <style>{ANIMATIONS}</style>
 
-      <Back />
+      <Back>{t("back")}</Back>
 
       <form
         onSubmit={submit}
@@ -185,11 +183,11 @@ function Fields({ data: { trips, profile }, existing, tripId }) {
         {/* Heading */}
         <div className="min-w-0 sm:col-span-2">
           <h1 className="break-words text-2xl font-bold sm:text-3xl">
-            {existing ? "Edit Memory" : "Add Memory"}
+            {existing ? t("editTitle") : t("addTitle")}
           </h1>
 
-          <p className="mt-1 text-sm opacity-70">
-            Save a special moment from your Alexandria adventures.
+          <p className="mt-1 text-sm leading-relaxed opacity-70">
+            {t("subtitle")}
           </p>
         </div>
 
@@ -200,23 +198,21 @@ function Fields({ data: { trips, profile }, existing, tripId }) {
             e.preventDefault();
             pick(e.dataTransfer.files[0]);
           }}
-          className={`${soft} flex min-w-0 cursor-pointer flex-col items-center gap-4 rounded-2xl border-2 border-dashed border-royal-purple p-4 text-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-within:ring-2 sm:col-span-2 sm:flex-row sm:p-5 sm:text-left`}
+          className={`${soft} flex min-w-0 cursor-pointer flex-col items-center gap-4 rounded-2xl border-2 border-dashed border-royal-purple p-4 text-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-within:ring-2 sm:col-span-2 sm:flex-row sm:p-5 sm:text-start`}
         >
           {form.photo && (
             <Photo
               src={form.photo}
-              alt="Selected photo"
+              alt={t("selectedPhoto")}
               className="size-28 shrink-0 rounded-2xl border-2 border-sunny-gold object-cover"
             />
           )}
 
-          <span className="min-w-0 font-bold">
-            {form.photo
-              ? "Change your photo"
-              : "Drop your photo here or click to choose"}
+          <span className="min-w-0 font-bold leading-relaxed">
+            {form.photo ? t("changePhoto") : t("dropPhoto")}
 
             <small className="mt-1 block text-xs font-normal opacity-70">
-              JPG or PNG up to 10MB
+              {t("photoHint")}
             </small>
           </span>
 
@@ -229,8 +225,8 @@ function Fields({ data: { trips, profile }, existing, tripId }) {
         </label>
 
         {/* Related Outing */}
-        <label className="min-w-0 text-sm font-bold">
-          Related Outing
+        <label className="min-w-0 text-sm font-bold leading-relaxed">
+          {t("relatedOuting")}
 
           <select
             className={`${field} mt-2 w-full min-w-0`}
@@ -244,23 +240,23 @@ function Fields({ data: { trips, profile }, existing, tripId }) {
             }
             required
           >
-            {uniqueTrips.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.title} — {t.date}
+            {uniqueTrips.map((tr) => (
+              <option key={tr.id} value={tr.id}>
+                {tr.title} — {formatDate(tr.date, locale)}
               </option>
             ))}
           </select>
         </label>
 
         {/* Place - Select or Type */}
-        <label className="min-w-0 text-sm font-bold">
-          Place
+        <label className="min-w-0 text-sm font-bold leading-relaxed">
+          {t("place")}
 
           <input
             type="text"
             list="memory-places"
             className={`${field} mt-2 w-full min-w-0`}
-            placeholder="Choose or type a place..."
+            placeholder={t("placePlaceholder")}
             value={form.place}
             onChange={(e) => set("place", e.target.value)}
             maxLength={100}
@@ -274,13 +270,13 @@ function Fields({ data: { trips, profile }, existing, tripId }) {
           </datalist>
 
           <small className="mt-1 block font-normal opacity-60">
-            Choose an existing place or type a new one.
+            {t("placeHint")}
           </small>
         </label>
 
         {/* Memory Date */}
-        <label className="min-w-0 text-sm font-bold">
-          Memory Date
+        <label className="min-w-0 text-sm font-bold leading-relaxed">
+          {t("memoryDate")}
 
           <input
             type="date"
@@ -292,32 +288,32 @@ function Fields({ data: { trips, profile }, existing, tripId }) {
         </label>
 
         {/* Uploaded By */}
-        <label className="min-w-0 text-sm font-bold">
-          Uploaded By
+        <label className="min-w-0 text-sm font-bold leading-relaxed">
+          {t("uploadedBy")}
 
           <input
             type="text"
             className={`${field} mt-2 w-full min-w-0`}
-            placeholder="Your name"
+            placeholder={t("namePlaceholder")}
             value={form.by}
             onChange={(e) => set("by", e.target.value)}
           />
         </label>
 
         {/* Caption */}
-        <label className="min-w-0 text-sm font-bold sm:col-span-2">
-          Caption
+        <label className="min-w-0 text-sm font-bold leading-relaxed sm:col-span-2">
+          {t("caption")}
 
           <textarea
             rows={4}
             maxLength={300}
-            placeholder="Write something about this memory..."
+            placeholder={t("captionPlaceholder")}
             className={`${field} mt-2 w-full resize-y`}
             value={form.caption}
             onChange={(e) => set("caption", e.target.value)}
           />
 
-          <small className="mt-1 block text-right font-normal opacity-60">
+          <small className="mt-1 block text-end font-normal opacity-60">
             {form.caption.length}/300
           </small>
         </label>
@@ -339,14 +335,14 @@ function Fields({ data: { trips, profile }, existing, tripId }) {
             className={`${btn.line} w-full justify-center text-center sm:w-auto`}
             onClick={() => router.back()}
           >
-            Cancel
+            {t("cancel")}
           </button>
 
           <button
             type="submit"
             className={`${btn.gold} w-full justify-center text-center sm:w-auto`}
           >
-            📌 Save Memory
+            {t("save")}
           </button>
         </div>
       </form>

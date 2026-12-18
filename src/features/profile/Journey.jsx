@@ -1,13 +1,15 @@
-
 "use client";
 
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "@/i18n/navigation";
+import { useTranslations, useLocale } from "next-intl";
 import { updateStop, updateTrip } from "./data";
-import { Photo, soft, field, btn, accent } from "./ui";
+import { Photo, soft, field, btn, accent, digits } from "./ui";
 
 function StopCard({ trip, stop, memories, editable }) {
+  const t = useTranslations("Journey");
+  const locale = useLocale();
   const [spent, setSpent] = useState(stop.spent ?? "");
   const [did, setDid] = useState(stop.did);
   const [done, setDone] = useState(stop.done);
@@ -45,7 +47,7 @@ function StopCard({ trip, stop, memories, editable }) {
             className="h-48 w-full rounded-[18px] object-cover sm:h-28 sm:w-32"
           />
           {stop.done && (
-            <span className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-full bg-sunny-gold text-dark-plum shadow-md">
+            <span className="absolute end-2 top-2 flex size-8 items-center justify-center rounded-full bg-sunny-gold text-dark-plum shadow-md">
               ✓
             </span>
           )}
@@ -54,13 +56,15 @@ function StopCard({ trip, stop, memories, editable }) {
         <div className="min-w-0 flex-1">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             {stop.category && (
-              <span className={`rounded-full bg-royal-purple/10 px-3 py-1 text-xs font-bold ${accent} dark:bg-cream/10`}>
+              <span
+                className={`rounded-full bg-royal-purple/10 px-3 py-1 text-xs font-bold leading-relaxed ${accent} dark:bg-cream/10`}
+              >
                 {stop.category}
               </span>
             )}
             {stop.time && (
-              <span className="rounded-full bg-sunny-gold/15 px-3 py-1 text-xs font-bold text-dark-plum dark:text-cream">
-                {stop.time}
+              <span className="rounded-full bg-sunny-gold/15 px-3 py-1 text-xs font-bold leading-relaxed text-dark-plum dark:text-cream">
+                {digits(stop.time, locale)}
               </span>
             )}
           </div>
@@ -85,9 +89,11 @@ function StopCard({ trip, stop, memories, editable }) {
           {stop.planned != null && (
             <div className="mt-3 inline-flex items-center gap-2 rounded-xl bg-sunny-gold/10 px-3 py-2 text-sm dark:bg-cream/10">
               <span>💰</span>
-              <span>Planned cost:</span>
-              <b>{stop.planned} EGP</b>
-              <span className="text-xs opacity-60">(estimate)</span>
+              <span>{t("plannedCost")}</span>
+              <b>
+                {digits(stop.planned, locale)} {t("egp")}
+              </b>
+              <span className="text-xs opacity-60">{t("estimate")}</span>
             </div>
           )}
         </div>
@@ -98,16 +104,16 @@ function StopCard({ trip, stop, memories, editable }) {
         <div
           className="flex flex-wrap items-center gap-2"
           role="group"
-          aria-label="Your rating for this stop"
+          aria-label={t("ratingGroup")}
         >
-          <b className="mr-2">Your rating</b>
+          <b className="me-2">{t("yourRating")}</b>
 
           {[1, 2, 3, 4, 5].map((n) => (
             <button
               key={n}
               type="button"
               disabled={!editable}
-              aria-label={`${n} stars`}
+              aria-label={t("stars", { n: digits(n, locale) })}
               aria-pressed={rating >= n}
               onClick={() => change(setRating)(rating === n ? 0 : n)}
               className={`text-2xl leading-none transition-transform ${
@@ -121,8 +127,8 @@ function StopCard({ trip, stop, memories, editable }) {
 
         {editable ? (
           <>
-            <label className="block font-bold">
-              What did you do here?
+            <label className="block font-bold leading-relaxed">
+              {t("whatDid")}
               <textarea
                 rows={2}
                 maxLength={300}
@@ -133,36 +139,36 @@ function StopCard({ trip, stop, memories, editable }) {
             </label>
 
             {!stop.transit && (
-              <label className="block font-bold">
-                Actual spending (EGP)
+              <label className="block font-bold leading-relaxed">
+                {t("actualSpending")}
                 <input
                   type="number"
                   min="0"
                   className={field}
                   value={spent}
-                  placeholder="Not recorded"
+                  placeholder={t("notRecorded")}
                   onChange={(e) => change(setSpent)(e.target.value)}
                 />
               </label>
             )}
 
-            <label className="flex cursor-pointer items-center gap-2 font-bold">
+            <label className="flex cursor-pointer items-center gap-2 font-bold leading-relaxed">
               <input
                 type="checkbox"
                 checked={done}
                 onChange={(e) => change(setDone)(e.target.checked)}
                 className="size-4 accent-[#EBA52F]"
               />
-              I was here
+              {t("wasHere")}
             </label>
 
             <button className={btn.purple} onClick={save}>
-              {saved ? "Saved ✓" : "Save stop"}
+              {saved ? t("saved") : t("saveStop")}
             </button>
           </>
         ) : (
-          <p className="text-sm opacity-75">
-            Press “Go now” to start filling in this outing.
+          <p className="text-sm leading-relaxed opacity-75">
+            {t("goNowHint")}
           </p>
         )}
       </div>
@@ -170,8 +176,8 @@ function StopCard({ trip, stop, memories, editable }) {
       {/* Memories */}
       {memories.length > 0 && (
         <div className="mt-5">
-          <h4 className="mb-3 text-sm font-extrabold text-dark-plum dark:text-cream">
-            Memories from this place
+          <h4 className="mb-3 text-sm font-extrabold leading-relaxed text-dark-plum dark:text-cream">
+            {t("memoriesFrom")}
           </h4>
 
           <div className="flex gap-3 overflow-x-auto pb-2">
@@ -196,7 +202,7 @@ function StopCard({ trip, stop, memories, editable }) {
         className={`mt-4 inline-flex items-center gap-2 text-sm font-bold transition-opacity hover:opacity-70 ${accent}`}
       >
         <span className="text-lg">＋</span>
-        Add a memory
+        {t("addMemory")}
       </Link>
     </motion.div>
   );
@@ -204,12 +210,14 @@ function StopCard({ trip, stop, memories, editable }) {
 
 // Tap the next circle to reveal the next stop.
 export default function Journey({ trip, memories }) {
+  const t = useTranslations("Journey");
+  const locale = useLocale();
   const [shown, setShown] = useState(1);
   const stops = trip.places;
   const editable = trip.status !== "draft";
 
   if (!stops.length) {
-    return <p className="mt-4">No places recorded for this outing yet.</p>;
+    return <p className="mt-4">{t("noPlaces")}</p>;
   }
 
   return (
@@ -218,11 +226,11 @@ export default function Journey({ trip, memories }) {
         const pending = i === shown;
 
         return (
-          <li key={i} className="relative pb-7 pl-12 last:pb-0 sm:pl-14">
+          <li key={i} className="relative pb-7 ps-12 last:pb-0 sm:ps-14">
             {i < Math.min(shown, stops.length - 1) && (
               <span
                 aria-hidden
-                className="absolute bottom-0 left-[17px] top-9 w-1 rounded-full bg-alex-blue/20"
+                className="absolute bottom-0 start-[17px] top-9 w-1 rounded-full bg-alex-blue/20"
               >
                 <motion.span
                   className="absolute inset-0 origin-top rounded-full bg-sunny-gold"
@@ -237,28 +245,33 @@ export default function Journey({ trip, memories }) {
               <button
                 type="button"
                 onClick={() => setShown(shown + 1)}
-                aria-label={`Show stop ${i + 1}: ${p.name}`}
-                className="group flex cursor-pointer items-center gap-3 text-left"
+                aria-label={t("showStop", {
+                  number: digits(i + 1, locale),
+                  name: p.name,
+                })}
+                className="group flex cursor-pointer items-center gap-3 text-start"
               >
                 <motion.span
                   animate={{ scale: [1, 1.15, 1] }}
                   transition={{ repeat: Infinity, duration: 1.6 }}
-                  className="absolute left-0 top-0 flex size-9 items-center justify-center rounded-full border-2 border-dashed border-royal-purple bg-white font-bold text-royal-purple dark:border-sunny-gold dark:bg-deep-purple dark:text-sunny-gold"
+                  className="absolute start-0 top-0 flex size-9 items-center justify-center rounded-full border-2 border-dashed border-royal-purple bg-white font-bold text-royal-purple dark:border-sunny-gold dark:bg-deep-purple dark:text-sunny-gold"
                 >
-                  {i + 1}
+                  {digits(i + 1, locale)}
                 </motion.span>
 
-                <span className={`pt-1.5 font-bold ${accent}`}>
-                  Tap to see the next stop
+                <span
+                  className={`pt-1.5 font-bold leading-relaxed ${accent}`}
+                >
+                  {t("tapNext")}
                 </span>
               </button>
             ) : (
               <>
                 <span
                   aria-hidden
-                  className="absolute left-0 top-0 flex size-9 items-center justify-center rounded-full bg-sunny-gold font-bold text-dark-plum shadow-sm"
+                  className="absolute start-0 top-0 flex size-9 items-center justify-center rounded-full bg-sunny-gold font-bold text-dark-plum shadow-sm"
                 >
-                  {p.done ? "✓" : i + 1}
+                  {p.done ? "✓" : digits(i + 1, locale)}
                 </span>
 
                 <StopCard
@@ -276,12 +289,12 @@ export default function Journey({ trip, memories }) {
       })}
 
       {shown < stops.length && (
-        <li className="pl-12 pt-2 sm:pl-14">
+        <li className="ps-12 pt-2 sm:ps-14">
           <button
             className={`${btn.line} text-xs`}
             onClick={() => setShown(stops.length)}
           >
-            Show all stops
+            {t("showAll")}
           </button>
         </li>
       )}
@@ -291,23 +304,25 @@ export default function Journey({ trip, memories }) {
 
 // Overall outing rating
 export function OverallRating({ trip }) {
+  const t = useTranslations("Journey");
+  const locale = useLocale();
   const value = trip.rating ?? 0;
 
   return (
     <span
       className="flex items-center gap-1"
       role="group"
-      aria-label="Your overall rating"
+      aria-label={t("overallGroup")}
     >
       {[1, 2, 3, 4, 5].map((n) => (
         <button
           key={n}
           type="button"
-          aria-label={`${n} stars`}
+          aria-label={t("stars", { n: digits(n, locale) })}
           aria-pressed={value >= n}
           onClick={() =>
-            updateTrip(trip.id, (t) => ({
-              ...t,
+            updateTrip(trip.id, (tr) => ({
+              ...tr,
               rating: value === n ? undefined : n,
             }))
           }
@@ -319,23 +334,27 @@ export function OverallRating({ trip }) {
         </button>
       ))}
 
-      <b className="ml-1 text-base">
-        {value ? `${value}/5` : "Rate it"}
+      <b className="ms-1 text-base leading-relaxed">
+        {value
+          ? `${digits(value, locale)}/${digits(5, locale)}`
+          : t("rateIt")}
       </b>
     </span>
   );
 }
 
 export function TripActions({ trip }) {
+  const t = useTranslations("Journey");
+
   if (trip.status === "draft") {
     return (
       <button
         className={btn.gold}
         onClick={() =>
-          updateTrip(trip.id, (t) => ({ ...t, status: "active" }))
+          updateTrip(trip.id, (tr) => ({ ...tr, status: "active" }))
         }
       >
-         Go now
+        {t("goNow")}
       </button>
     );
   }
@@ -345,14 +364,14 @@ export function TripActions({ trip }) {
       <button
         className={btn.gold}
         onClick={() =>
-          updateTrip(trip.id, (t) => ({
-            ...t,
+          updateTrip(trip.id, (tr) => ({
+            ...tr,
             status: "done",
-            date: t.date || new Date().toLocaleDateString("en-CA"),
+            date: tr.date || new Date().toLocaleDateString("en-CA"),
           }))
         }
       >
-        Finish outing
+        {t("finish")}
       </button>
     );
   }

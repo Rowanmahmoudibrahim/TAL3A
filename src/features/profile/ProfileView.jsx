@@ -3,6 +3,7 @@
 import { Link } from "@/i18n/navigation";
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
+import { useTranslations, useLocale } from "next-intl";
 import { useAuth } from "@/context/AuthContext";
 import { useTal3aData, saveProfile, compress, clearAllData } from "./data";
 import Wall from "./Wall";
@@ -13,13 +14,15 @@ import {
   Stars,
   Title,
   Empty,
-  TYPES,
+  useTypes,
   card,
   soft,
   field,
   btn,
   accent,
   formatDate,
+  formatMonth,
+  digits,
 } from "./ui";
 
 // Animations
@@ -100,6 +103,7 @@ const ANIMATIONS = `
 `;
 
 function EditProfile({ profile, onClose }) {
+  const t = useTranslations("Profile");
   const [form, setForm] = useState(profile);
   const [error, setError] = useState("");
 
@@ -111,14 +115,14 @@ function EditProfile({ profile, onClose }) {
       saveProfile(form);
       onClose();
     } catch {
-      setError("Storage is full. Try a smaller photo.");
+      setError(t("edit.storageFull"));
     }
   };
 
   return (
     <div className={`${soft} mt-5 grid gap-3 p-4 sm:grid-cols-2`}>
       <label className="text-sm font-bold">
-        Name
+        {t("edit.name")}
         <input
           className={field}
           value={form.name ?? ""}
@@ -127,7 +131,7 @@ function EditProfile({ profile, onClose }) {
       </label>
 
       <label className="text-sm font-bold">
-        Username
+        {t("edit.username")}
         <input
           className={field}
           value={form.username ?? ""}
@@ -138,7 +142,7 @@ function EditProfile({ profile, onClose }) {
       </label>
 
       <label className="text-sm font-bold sm:col-span-2">
-        Profile photo
+        {t("edit.photo")}
         <input
           type="file"
           accept="image/*"
@@ -150,7 +154,7 @@ function EditProfile({ profile, onClose }) {
               try {
                 set("avatar", await compress(f, 300));
               } catch {
-                setError("Couldn’t read that image.");
+                setError(t("edit.imageError"));
               }
             }
           }}
@@ -161,11 +165,11 @@ function EditProfile({ profile, onClose }) {
 
       <div className="flex flex-wrap gap-3">
         <button className={btn.purple} onClick={save}>
-          Save profile
+          {t("edit.save")}
         </button>
 
         <button className={btn.line} onClick={onClose}>
-          Cancel
+          {t("edit.cancel")}
         </button>
       </div>
     </div>
@@ -173,14 +177,18 @@ function EditProfile({ profile, onClose }) {
 }
 
 function RouteStrip({ places }) {
+  const t = useTranslations("Profile");
+  const locale = useLocale();
   const stops = places.filter((p) => !p.transit);
 
   if (!stops.length) return null;
 
   return (
     <div className={`${soft} min-w-0 overflow-hidden p-3 sm:p-4`}>
-      <p className={`text-[10px] font-bold tracking-wide ${accent}`}>
-        OUTING ROUTE • ORDER OF VISIT
+      <p
+        className={`text-[10px] font-bold leading-relaxed tracking-wide ${accent}`}
+      >
+        {t("route.label")}
       </p>
 
       <div className="mt-3 overflow-x-auto pb-1">
@@ -201,9 +209,9 @@ function RouteStrip({ places }) {
                 <span
                   aria-hidden
                   className={`absolute top-3 h-0.5 bg-royal-purple/25 ${
-                    i === 0 ? "left-1/2" : "left-0"
+                    i === 0 ? "start-1/2" : "start-0"
                   } ${
-                    i === stops.length - 1 ? "right-1/2" : "right-0"
+                    i === stops.length - 1 ? "end-1/2" : "end-0"
                   }`}
                 />
 
@@ -214,7 +222,7 @@ function RouteStrip({ places }) {
                       : "border-royal-purple bg-sunny-gold text-dark-plum"
                   }`}
                 >
-                  {i + 1}
+                  {digits(i + 1, locale)}
                 </span>
 
                 <div
@@ -224,15 +232,14 @@ function RouteStrip({ places }) {
                       : "border-royal-purple"
                   }`}
                 >
-                  <small className={`block font-bold ${accent}`}>
-                    Stop {i + 1}
-                    {p.time && ` • ${p.time}`}
+                  <small
+                    className={`block font-bold leading-relaxed ${accent}`}
+                  >
+                    {t("route.stop", { number: digits(i + 1, locale) })}
+                    {p.time && ` • ${digits(p.time, locale)}`}
                   </small>
 
-                  <b
-                    className="block truncate"
-                    title={p.name}
-                  >
+                  <b className="block truncate" title={p.name}>
                     {p.name}
                   </b>
                 </div>
@@ -246,6 +253,9 @@ function RouteStrip({ places }) {
 }
 
 function OutingCard({ trip, index }) {
+  const t = useTranslations("Profile");
+  const TYPES = useTypes();
+  const locale = useLocale();
   const route = trip.type === "sadrod";
 
   return (
@@ -258,22 +268,14 @@ function OutingCard({ trip, index }) {
       }}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-3 sm:p-4">
-        <span className={`text-xs font-bold ${accent}`}>
-          {TYPES[trip.type] ?? "Outing"}
-
-          {trip.status !== "done" && (
-            <span className="ml-2 rounded-full bg-sunny-gold px-2 py-0.5 text-dark-plum">
-              {trip.status === "draft" ? "Draft" : "Live now"}
-            </span>
-          )}
+        <span className={`text-xs font-bold leading-relaxed ${accent}`}>
+          {TYPES[trip.type] ?? t("card.outing")}
         </span>
 
-        <h3 className="break-words text-lg">
-          {trip.title}
-        </h3>
+        <h3 className="break-words text-lg">{trip.title}</h3>
 
         <p className="text-sm opacity-75">
-          {formatDate(trip.date)}
+          {formatDate(trip.date, locale)}
         </p>
 
         <Stars value={trip.rating} />
@@ -282,8 +284,8 @@ function OutingCard({ trip, index }) {
 
         {trip.spent != null && trip.status !== "draft" && (
           <p className="text-sm">
-            {trip.spent} EGP
-            {trip.partialSpend && " recorded"}
+            {digits(trip.spent, locale)} {t("card.egp")}
+            {trip.partialSpend && ` ${t("card.recorded")}`}
           </p>
         )}
 
@@ -292,7 +294,7 @@ function OutingCard({ trip, index }) {
             href={`/profile/${trip.id}`}
             className={`${btn.purple} w-full text-center sm:w-auto`}
           >
-            View Details
+            {t("card.viewDetails")}
           </Link>
         </div>
       </div>
@@ -301,6 +303,9 @@ function OutingCard({ trip, index }) {
 }
 
 export default function ProfileView() {
+  const t = useTranslations("Profile");
+  const TYPES = useTypes();
+  const locale = useLocale();
   const data = useTal3aData();
   const router = useRouter();
   const { logout } = useAuth();
@@ -314,23 +319,17 @@ export default function ProfileView() {
 
   const { memories, profile } = data;
 
-  const trips = data.trips.filter(
-    (t) => t.status !== "draft"
-  );
+  const trips = data.trips.filter((trip) => trip.status !== "draft");
 
   const draftCount = data.trips.length - trips.length;
 
-  const counted = trips.filter(
-    (t) => t.status !== "draft"
-  );
+  const counted = trips.filter((trip) => trip.status !== "draft");
 
   const visits = {};
 
-  counted.forEach((t) =>
+  counted.forEach((trip) =>
     new Map(
-      t.places
-        .filter((p) => p.key)
-        .map((p) => [p.key, p.name])
+      trip.places.filter((p) => p.key).map((p) => [p.key, p.name])
     ).forEach((placeName, key) => {
       visits[key] = {
         name: placeName,
@@ -344,29 +343,27 @@ export default function ProfileView() {
   )[0];
 
   const ofType = (key) =>
-    counted.filter((t) => t.type === key).length;
+    counted.filter((trip) => trip.type === key).length;
 
   const stats = [
     [
-      "Total Outings",
-      counted.length,
+      t("stats.totalOutings"),
+      digits(counted.length, locale),
       Object.entries(TYPES)
-        .map(([key, label]) => `${ofType(key)} ${label}`)
+        .map(([key, label]) => `${digits(ofType(key), locale)} ${label}`)
         .join(" • "),
     ],
     [
-      "Places Visited",
-      Object.keys(visits).length,
-      "Different places",
+      t("stats.placesVisited"),
+      digits(Object.keys(visits).length, locale),
+      t("stats.differentPlaces"),
     ],
     ...(favorite
       ? [
           [
-            "Favorite Spot",
+            t("stats.favoriteSpot"),
             favorite.name,
-            `Visited ${favorite.count} ${
-              favorite.count === 1 ? "time" : "times"
-            }`,
+            t("stats.visited", { count: favorite.count }),
           ],
         ]
       : []),
@@ -374,20 +371,20 @@ export default function ProfileView() {
 
   const months = [
     ...new Set(
-      trips.map((t) => t.date.slice(0, 7)).filter(Boolean)
+      trips.map((trip) => trip.date.slice(0, 7)).filter(Boolean)
     ),
   ];
 
   const shown = trips.filter(
-    (t) =>
-      (!type || t.type === type) &&
-      (!month || t.date.startsWith(month))
+    (trip) =>
+      (!type || trip.type === type) &&
+      (!month || trip.date.startsWith(month))
   );
 
   // Show only 5 outings initially
   const visibleTrips = shown.slice(0, visibleCount);
 
-  const name = profile.name || "Tal3a Explorer";
+  const name = profile.name || t("defaultName");
 
   // Reset pagination when filters change
   const handleTypeChange = (key) => {
@@ -412,7 +409,7 @@ export default function ProfileView() {
 
       {/* Profile Header */}
       <section className={`${card} animate-hero-rise p-4 sm:p-6`}>
-        <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:gap-5 sm:text-left">
+        <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:gap-5 sm:text-start">
           <Photo
             src={profile.avatar}
             alt={name}
@@ -420,9 +417,7 @@ export default function ProfileView() {
           />
 
           <div className="w-full min-w-0 sm:flex-1">
-            <h1 className="break-words text-3xl sm:text-4xl">
-              {name}
-            </h1>
+            <h1 className="break-words text-3xl sm:text-4xl">{name}</h1>
 
             {profile.username && (
               <span className="inline-block rounded-full bg-royal-purple px-3 text-sm font-bold text-white">
@@ -430,15 +425,14 @@ export default function ProfileView() {
               </span>
             )}
 
-            <p className={`mt-1 ${accent}`}>
-              A new tal3a in Alexandria
-            </p>
+            <p className={`mt-1 ${accent}`}>{t("tagline")}</p>
 
             <p className="text-sm opacity-75">
-              Welcome back
               {profile.name
-                ? `, ${profile.name.split(" ")[0]}`
-                : ""}! Ready for your next outing?
+                ? t("welcomeBack", {
+                    name: profile.name.split(" ")[0],
+                  })
+                : t("welcomeBackNoName")}
             </p>
           </div>
 
@@ -447,33 +441,25 @@ export default function ProfileView() {
               className={btn.line}
               onClick={() => setEditing(!editing)}
             >
-               Edit Profile
+              {t("editProfile")}
             </button>
 
-            <Link
-              href="/profile/drafts"
-              className={btn.line}
-            >
-              Drafts
-              {draftCount > 0 && ` (${draftCount})`}
+            <Link href="/profile/drafts" className={btn.line}>
+              {t("drafts")}
+              {draftCount > 0 && ` (${digits(draftCount, locale)})`}
             </Link>
 
             <button
               className="rounded-xl border border-red-500/40 bg-red-500 px-4 py-2 text-sm font-bold text-white transition hover:bg-red-700 active:scale-[0.99]"
               onClick={() => {
-                if (
-                  !window.confirm(
-                    "Log out? This also deletes the outings, memories and profile details saved on this device."
-                  )
-                )
-                  return;
+                if (!window.confirm(t("logoutConfirm"))) return;
 
                 clearAllData();
                 logout();
                 router.replace("/");
               }}
             >
-              Log out
+              {t("logout")}
             </button>
           </div>
         </div>
@@ -488,17 +474,15 @@ export default function ProfileView() {
         <dl className="mt-6 grid gap-4 sm:grid-cols-3">
           {stats.map(([label, value, hint]) => (
             <div key={label} className={`${soft} min-w-0 p-4`}>
-              <dt className="text-sm font-bold">
-                {label}
-              </dt>
+              <dt className="text-sm font-bold">{label}</dt>
 
-              <dd className={`break-words font-heading text-2xl font-extrabold ${accent}`}>
+              <dd
+                className={`break-words font-heading text-2xl font-extrabold ${accent}`}
+              >
                 {value}
               </dd>
 
-              <dd className="text-xs opacity-75">
-                {hint}
-              </dd>
+              <dd className="text-xs opacity-75">{hint}</dd>
             </div>
           ))}
         </dl>
@@ -506,15 +490,15 @@ export default function ProfileView() {
 
       {/* My Tal3aty */}
       <section className="mt-10 sm:mt-12">
-        <Title en="My Tal3aty" />
+        <Title en={t("myTal3aty")} />
 
         {!trips.length ? (
           <Empty
             icon="🏖️"
-            title="Your Alexandria adventures start here!"
-            text="Discover places, plan your next outing, and create new memories."
+            title={t("emptyTitle")}
+            text={t("emptyText")}
             href="/spots"
-            action="Explore Places"
+            action={t("explorePlaces")}
           />
         ) : (
           <>
@@ -523,7 +507,7 @@ export default function ProfileView() {
               className={`${card} mt-5 flex flex-col gap-3 p-3 sm:flex-row sm:flex-wrap sm:items-center`}
             >
               <div className="flex flex-wrap gap-2">
-                {[["", "All Outings"], ...Object.entries(TYPES)].map(
+                {[["", t("allOutings")], ...Object.entries(TYPES)].map(
                   ([key, label]) => (
                     <button
                       key={key}
@@ -542,39 +526,32 @@ export default function ProfileView() {
               </div>
 
               <select
-                className={`${field} w-full sm:ml-auto sm:w-40`}
-                aria-label="Filter by month"
+                className={`${field} w-full sm:ms-auto sm:w-40`}
+                aria-label={t("filterByMonth")}
                 value={month}
-                onChange={(e) =>
-                  handleMonthChange(e.target.value)
-                }
+                onChange={(e) => handleMonthChange(e.target.value)}
               >
-                <option value="">All months</option>
+                <option value="">{t("allMonths")}</option>
 
                 {months.map((m) => (
                   <option key={m} value={m}>
-                    {formatDate(`${m}-01`).replace(" 01,", "")}
+                    {formatMonth(`${m}-01`, locale)}
                   </option>
                 ))}
               </select>
             </div>
 
             {!shown.length && (
-              <p className="mt-6">
-                No outings match these filters.
-              </p>
+              <p className="mt-6">{t("noMatch")}</p>
             )}
 
             {/* Outings List */}
             <ul className="mt-5 grid grid-cols-1 gap-4 sm:mt-6 sm:gap-5 lg:gap-6">
-              {visibleTrips.map((t, i) => (
-                <OutingCard
-                  key={t.id}
-                  index={i}
-                  trip={t}
-                />
+              {visibleTrips.map((trip, i) => (
+                <OutingCard key={trip.id} index={i} trip={trip} />
               ))}
             </ul>
+
             {/* Show More */}
             {shown.length > visibleCount && (
               <div className="mt-6 flex justify-center">
@@ -582,9 +559,9 @@ export default function ProfileView() {
                   type="button"
                   onClick={handleShowMore}
                   className={`${btn.purple} w-full max-w-xs justify-center text-center`}
-                  aria-label="Show more outings"
+                  aria-label={t("showMoreAria")}
                 >
-                  Show More
+                  {t("showMore")}
                 </button>
               </div>
             )}
@@ -595,14 +572,11 @@ export default function ProfileView() {
       {/* Our Little Memories */}
       <section className="mt-10 sm:mt-12">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Title en="Our Little Memories" />
+          <Title en={t("memories.title")} />
 
           {trips.length > 0 && (
-            <Link
-              href="/profile/add-memory"
-              className={btn.gold}
-            >
-              ＋ Add Memory
+            <Link href="/profile/add-memory" className={btn.gold}>
+              {t("memories.add")}
             </Link>
           )}
         </div>
@@ -613,11 +587,11 @@ export default function ProfileView() {
             trips={trips}
             empty={{
               icon: "📌",
-              title: "Our Little Memories is waiting for its first pin!",
-              text: "Your photos from every outing will collect here.",
+              title: t("memories.emptyTitle"),
+              text: t("memories.emptyText"),
               ...(trips.length && {
                 href: "/profile/add-memory",
-                action: "Pin First Memory",
+                action: t("memories.pinFirst"),
               }),
             }}
           />
