@@ -245,11 +245,19 @@ export default function PlanResult({
             <div className="flex flex-nowrap gap-2">
               <button
                 type="button"
-                onClick={onSave}
-                className="out-shine inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl bg-sunny-gold px-3 py-3 text-sm font-extrabold text-dark-plum transition active:scale-95"
+                onClick={() => onSave("draft")}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border-2 border-royal-purple px-3 py-2.5 text-sm font-extrabold text-royal-purple dark:border-sunny-gold dark:text-sunny-gold"
               >
                 <Icon name="bookmark" size={18} />
-                {t("actions.save")}
+                {t("actions.draft")}
+              </button>
+              <button
+                type="button"
+                onClick={() => onSave("active")}
+                className="out-shine inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl bg-sunny-gold px-3 py-3 text-sm font-extrabold text-dark-plum transition active:scale-95"
+              >
+                <Icon name="route" size={18} />
+                {t("actions.goNow")}
               </button>
               <button
                 type="button"

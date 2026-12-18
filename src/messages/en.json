@@ -254,6 +254,8 @@
       "onTheMap": "On the map",
       "openWholeRoute": "Open the whole route",
       "actions": {
+        "draft": "Save as Draft",
+        "goNow": "Go Now",
         "save": "Add Tal3ty",
         "shuffle": "Find Another Tal3a",
         "edit": "Edit Cost"

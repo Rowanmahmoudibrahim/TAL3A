@@ -8,11 +8,13 @@ import PlanResult from "./PlanResult";
 import { getSpots } from "../lib/spots";
 import { buildPlan, SLOT_LABEL } from "../lib/planner";
 import { addTalaty } from "@/lib/storage";
+import { useRouter } from "@/i18n/navigation";
 import "../styles/outing.css";
 
 // الصفحة الرئيسية: بتحتفظ بالـ state وبتربط الأجزاء ببعض
 export default function OutingPage() {
   const t = useTranslations("Outing");
+  const router = useRouter();
 
   const [mode, setMode] = useState("solo");           // solo | group | daytrip
   const [budget, setBudget] = useState("");           // الميزانية (فردي / يوم صد رد)
@@ -78,9 +80,11 @@ export default function OutingPage() {
     total: plan.total,
   };
 
-  const handleSave = () => {
-    addTalaty(trip);
-    showToast(t("toast.saved"));
+  // draft = saved plan for later, active = "Go now" (opens the live outing in Profile)
+  const handleSave = (status = "draft") => {
+    const saved = addTalaty({ ...trip, status });
+    if (status === "active") router.push(`/profile/${saved[0].id}`);
+    else showToast(t("toast.saved"));
   };
 
   const heroLine1 = t("heroLine1");

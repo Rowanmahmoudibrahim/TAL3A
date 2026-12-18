@@ -1,7 +1,9 @@
 "use client";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useState } from "react";
-import { useTal3aData, saveProfile, compress } from "./data";
+import { useRouter } from "@/i18n/navigation";
+import { useAuth } from "@/context/AuthContext";
+import { useTal3aData, saveProfile, compress, clearAllData } from "./data";
 import Wall from "./Wall";
 import { Page, Loading, Photo, Stars, Title, Empty, TYPES, card, soft, field, btn, accent, formatDate } from "./ui";
 
@@ -24,28 +26,42 @@ function EditProfile({ profile, onClose }) {
   );
 }
 
+function RouteStrip({ places }) {
+  const stops = places.filter((p) => !p.transit); // Arrive / Head home are not visited places
+  if (!stops.length) return null;
+  return (
+    <div className={`${soft} overflow-x-auto p-3`}>
+      <p className={`text-[10px] font-bold tracking-wide ${accent}`}>OUTING ROUTE • ORDER OF VISIT</p>
+      <ol className="mt-3 flex">
+        {stops.map((p, i) => (
+          <li key={i} className="relative min-w-24 flex-1 text-center">
+            <span aria-hidden className={`absolute top-3 h-0.5 bg-royal-purple/25 ${i === 0 ? "left-1/2" : "left-0"} ${i === stops.length - 1 ? "right-1/2" : "right-0"}`} />
+            <span className={`relative mx-auto flex size-6 items-center justify-center rounded-full border-2 text-xs font-bold ${i % 2 ? "border-royal-purple bg-sunny-gold text-dark-plum" : "border-sunny-gold bg-royal-purple text-white"}`}>{i + 1}</span>
+            <div className="mx-1 mt-2 rounded border border-royal-purple/10 bg-white p-1.5 text-[11px] dark:bg-deep-purple">
+              <small className={`block font-bold ${accent}`}>Stop {i + 1}{p.time && ` • ${p.time}`}</small>
+              <b className="block truncate" title={p.name}>{p.name}</b>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 function OutingCard({ trip, count }) {
   const route = trip.type === "sadrod";
   return (
-    <li className={`${card} flex flex-col overflow-hidden ${route ? "border-sunny-gold sm:col-span-2 lg:col-span-4 lg:flex-row" : ""}`}>
-      <Photo src={trip.image} alt={trip.title} className={route ? "h-52 w-full lg:h-auto lg:w-1/3" : "h-44 w-full"} />
+    <li className={`${card} flex min-w-0 flex-col overflow-hidden ${route ? "border-sunny-gold sm:col-span-2 lg:flex-row" : ""}`}>
+      <Photo src={trip.image} alt={trip.title} className={route ? "h-52 w-full lg:h-auto lg:w-1/3" : "h-40 w-full"} />
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
-        <span className={`text-xs font-bold ${accent}`}>{TYPES[trip.type]}</span>
+        <span className={`text-xs font-bold ${accent}`}>{TYPES[trip.type] ?? "Outing"}
+          {trip.status !== "done" && <span className="ml-2 rounded-full bg-sunny-gold px-2 py-0.5 text-dark-plum">{trip.status === "draft" ? "Draft" : "Live now"}</span>}</span>
         <h3 className="text-lg">{trip.title}</h3>
         <p className="text-sm opacity-75">{formatDate(trip.date)}</p>
         <Stars value={trip.rating} />
-        {route && (
-          <ol className={`${soft} flex gap-4 overflow-x-auto p-3`}>
-            {trip.places.map((p, i) => (
-              <li key={i} className="min-w-28 flex-1 text-xs">
-                <span className="mb-2 flex size-6 items-center justify-center rounded-full bg-sunny-gold font-bold text-dark-plum">{i + 1}</span>
-                <b>{p.name}</b><br />{p.time}
-              </li>
-            ))}
-          </ol>
-        )}
+        <RouteStrip places={trip.places} />
         <p className="text-sm">
-          {trip.spent != null && <>{trip.spent} EGP{trip.partialSpend && " recorded"} • </>}
+          {trip.spent != null && trip.status !== "draft" && <>{trip.spent} EGP{trip.partialSpend && " recorded"} • </>}
           {trip.placeCount} {trip.placeCount === 1 ? "place" : "places"} • {count} {count === 1 ? "memory" : "memories"}
         </p>
         <div className={`mt-auto flex gap-2 pt-2 ${route ? "flex-wrap justify-end" : "flex-col"}`}>
@@ -59,28 +75,31 @@ function OutingCard({ trip, count }) {
 
 export default function ProfileView() {
   const data = useTal3aData();
+  const router = useRouter();
+  const { logout } = useAuth();
   const [editing, setEditing] = useState(false);
   const [type, setType] = useState("");
-  const [query, setQuery] = useState("");
   const [month, setMonth] = useState("");
   if (!data) return <Loading />;
-  const { trips, memories, profile } = data;
+  const { memories, profile } = data;
+  const trips = data.trips.filter((t) => t.status !== "draft"); // drafts live on the Drafts page
+  const draftCount = data.trips.length - trips.length;
 
+  const counted = trips.filter((t) => t.status !== "draft"); // drafts are plans, not outings
   const visits = {};
-  trips.forEach((t) => new Map(t.places.filter((p) => p.key).map((p) => [p.key, p.name])).forEach((placeName, key) => {
+  counted.forEach((t) => new Map(t.places.filter((p) => p.key).map((p) => [p.key, p.name])).forEach((placeName, key) => {
     visits[key] = { name: placeName, count: (visits[key]?.count ?? 0) + 1 };
   }));
   const favorite = Object.values(visits).sort((a, b) => b.count - a.count)[0];
-  const ofType = (key) => trips.filter((t) => t.type === key).length;
+  const ofType = (key) => counted.filter((t) => t.type === key).length;
   const stats = [
-    ["Total Outings", trips.length, Object.entries(TYPES).map(([key, label]) => `${ofType(key)} ${label}`).join(" • ")],
+    ["Total Outings", counted.length, Object.entries(TYPES).map(([key, label]) => `${ofType(key)} ${label}`).join(" • ")],
     ["Places Visited", Object.keys(visits).length, "Different places"],
     ...(favorite ? [["Favorite Spot", favorite.name, `Visited ${favorite.count} ${favorite.count === 1 ? "time" : "times"}`]] : []),
   ];
   const months = [...new Set(trips.map((t) => t.date.slice(0, 7)).filter(Boolean))];
   const shown = trips.filter((t) =>
-    (!type || t.type === type) && (!month || t.date.startsWith(month)) &&
-    `${t.title} ${t.places.map((p) => p.name).join(" ")}`.toLowerCase().includes(query.toLowerCase()));
+    (!type || t.type === type) && (!month || t.date.startsWith(month)));
   const name = profile.name || "Tal3a Explorer";
 
   return (
@@ -94,7 +113,14 @@ export default function ProfileView() {
             <p className={`mt-1 ${accent}`}>A new tal3a in Alexandria</p>
             <p className="text-sm opacity-75">Welcome back{profile.name ? `, ${profile.name.split(" ")[0]}` : ""}! Ready for your next outing?</p>
           </div>
-          <button className={`${btn.line} w-full sm:w-auto`} onClick={() => setEditing(!editing)}>✎ Edit Profile</button>
+          <div className="flex w-full flex-col gap-2 sm:w-auto">
+            <button className={btn.line} onClick={() => setEditing(!editing)}>✎ Edit Profile</button>
+            <Link href="/profile/drafts" className={btn.line}>📝 Drafts{draftCount > 0 && ` (${draftCount})`}</Link>
+            <button className={btn.line} onClick={() => {
+              if (!window.confirm("Log out? This also deletes the outings, memories and profile details saved on this device.")) return;
+              clearAllData(); logout(); router.replace("/");
+            }}>⎋ Log out</button>
+          </div>
         </div>
         {editing && <EditProfile profile={profile} onClose={() => setEditing(false)} />}
         <dl className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -118,14 +144,13 @@ export default function ProfileView() {
               {[["", "All Outings"], ...Object.entries(TYPES)].map(([key, label]) => (
                 <button key={key} aria-pressed={type === key} onClick={() => setType(key)} className={type === key ? btn.gold : `${soft} cursor-pointer px-4 py-2 text-sm font-bold`}>{label}</button>
               ))}
-              <input className={`${field} sm:ml-auto sm:w-56`} aria-label="Search outings" placeholder="Search outings or places…" value={query} onChange={(e) => setQuery(e.target.value)} />
-              <select className={`${field} sm:w-40`} aria-label="Filter by month" value={month} onChange={(e) => setMonth(e.target.value)}>
+              <select className={`${field} sm:ml-auto sm:w-40`} aria-label="Filter by month" value={month} onChange={(e) => setMonth(e.target.value)}>
                 <option value="">All months</option>
                 {months.map((m) => <option key={m} value={m}>{formatDate(`${m}-01`).replace(" 01,", "")}</option>)}
               </select>
             </div>
             {!shown.length && <p className="mt-6">No outings match these filters.</p>}
-            <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-6 grid gap-6 sm:grid-cols-2">
               {shown.map((t) => <OutingCard key={t.id} trip={t} count={memories.filter((m) => m.tripId === t.id).length} />)}
             </ul>
           </>

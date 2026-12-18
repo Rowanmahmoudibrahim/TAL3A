@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useTal3aData, saveMemory, compress } from "./data";
 import { Page, Loading, Back, Photo, Empty, card, soft, field, btn } from "./ui";
 

@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useState } from "react";
 import { deleteMemory, saveMemory } from "./data";
 import { Photo, Empty, TYPES, accent, field, formatDate } from "./ui";

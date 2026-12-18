@@ -1,5 +1,6 @@
 "use client";
-import Link from "next/link";
+import { useState } from "react";
+import { Link } from "@/i18n/navigation";
 
 export const card = "rounded-card border border-royal-purple/10 bg-white shadow-card dark:border-cream/10 dark:bg-deep-purple";
 export const soft = "rounded-button border border-royal-purple/10 bg-cream dark:border-cream/10 dark:bg-dark-plum";
@@ -30,9 +31,11 @@ export const Back = ({ href = "/profile", children = "Back to Profile" }) => (
 export const Title = ({ en }) => <h2 className="text-3xl">{en}</h2>;
 // Plain img: photos may be data URLs or come from any teammate's source.
 export function Photo({ src, alt = "", className = "" }) {
-  return src
-    ? <img src={src} alt={alt} className={`object-cover ${className}`} />
-    : <div aria-hidden className={`flex items-center justify-center bg-gradient-to-br from-royal-purple to-alex-blue text-4xl ${className}`}>🌊</div>;
+  const [failed, setFailed] = useState(null);
+  // A missing or broken photo shows the Tal3a logo in the same place.
+  return src && failed !== src
+    ? <img src={src} alt={alt} onError={() => setFailed(src)} className={`object-cover ${className}`} />
+    : <img src="/final-logoo.png" alt="Tal3a" className={`bg-cream object-contain p-2 dark:bg-dark-plum ${className}`} />;
 }
 export const Stars = ({ value }) => value == null ? null : (
   <span className="font-bold" aria-label={`Rated ${value} out of 5`}>
