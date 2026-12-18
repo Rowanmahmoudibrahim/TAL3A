@@ -339,13 +339,22 @@ export default function PlanResult({
           {/* Actions */}
           <div className={CARD}>
             <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-3 sm:gap-3">
-              <button
+                            <button
                 type="button"
-                onClick={onSave}
-                className="out-shine inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-sunny-gold px-2 py-3 text-sm font-extrabold text-dark-plum transition active:scale-95 sm:rounded-2xl sm:px-3"
+                onClick={() => onSave("draft")}
+                className="inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-royal-purple px-2 py-3 text-sm font-extrabold text-royal-purple transition active:scale-95 dark:border-sunny-gold dark:text-sunny-gold sm:rounded-2xl sm:px-3"
               >
                 <Icon name="bookmark" size={17} />
-                {t("actions.save")}
+                {t("actions.draft")}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onSave("active")}
+                className="out-shine inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-sunny-gold px-2 py-3 text-sm font-extrabold text-dark-plum transition active:scale-95 sm:rounded-2xl sm:px-3"
+              >
+                <Icon name="route" size={17} />
+                {t("actions.goNow")}
               </button>
 
               <button

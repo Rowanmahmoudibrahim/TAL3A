@@ -55,10 +55,10 @@ export default function Footer() {
   const t = useTranslations("Footer");
 
   return (
-    <footer className="relative mt-16 bg-[#3f1769] text-white">
+    <footer className="relative mt-16 overflow-x-clip bg-[#3f1769] text-white">
       {/* الموج اللي فوق الفوتر */}
       <svg
-        className="absolute bottom-full left-0 block h-[52px] w-full"
+        className="pointer-events-none absolute bottom-full left-0 block h-[32px] w-full sm:h-[42px] md:h-[52px]"
         viewBox="0 0 1279 52"
         preserveAspectRatio="none"
         aria-hidden="true"
@@ -130,33 +130,35 @@ export default function Footer() {
       </svg>
 
       {/* المحتوى */}
-      <div className="relative flex flex-col items-center gap-5 px-6 py-8 md:grid md:h-[140px] md:grid-cols-[1fr_auto_1fr] md:items-start md:gap-0 md:px-[60px] md:py-0">
+      <div className="relative z-10 flex flex-col items-center gap-5 px-6 pb-10 pt-6 md:px-8 lg:grid lg:h-[140px] lg:grid-cols-[1fr_auto_1fr] lg:items-start lg:gap-0 lg:px-[60px] lg:py-0">
         <Link
           href="/"
-          className="md:-mt-[80px] md:-ml-[-50px] md:justify-self-start"
+          className="mt-0 shrink-0 lg:-mt-[80px] lg:ml-[50px] lg:justify-self-start"
         >
           <Image
             src="/final-logoo.png"
             alt={t("brand")}
             width={512}
             height={479}
-            className="h-[90px] w-auto md:h-[125px]"
+            className="h-[90px] w-auto sm:h-[105px] lg:h-[125px]"
           />
         </Link>
 
-        <div className="flex flex-col items-center gap-4 md:mt-[34px] md:flex-row md:gap-[88px]">
+        <div className="flex flex-col items-center gap-4 md:flex-row md:gap-10 lg:mt-[34px] lg:gap-[88px]">
           <div className="text-center">
-            <p className="font-heading text-[21px] font-extrabold leading-tight">
+            <p className="font-heading text-[19px] font-extrabold leading-tight sm:text-[21px]">
               {t("ctaTitle")}
             </p>
-            <p className="mt-1 font-body text-[14px] text-white/90">
+            <p className="mt-1 font-body text-[13px] text-white/90 sm:text-[14px]">
               {t("ctaSubtitle")}
             </p>
           </div>
-          <ExploreButton />
+          <div className="relative z-20 shrink-0">
+            <ExploreButton />
+          </div>
         </div>
 
-        <div className="flex gap-[19px] md:mr-[26px] md:mt-[52px] md:justify-self-end">
+        <div className="flex gap-[19px] lg:mr-[26px] lg:mt-[52px] lg:justify-self-end">
           {socials.map((s) => (
             <a
               key={s.label}
@@ -186,7 +188,7 @@ export default function Footer() {
 
       {/* الموج اللي جوه الفوتر */}
       <svg
-        className="absolute left-0 top-[100px] hidden h-[40px] w-full md:block"
+        className="pointer-events-none relative -mt-6 block h-[24px] w-full sm:h-[30px] lg:absolute lg:left-0 lg:top-[100px] lg:mt-0 lg:h-[40px]"
         viewBox="0 0 1279 40"
         preserveAspectRatio="none"
         aria-hidden="true"
@@ -230,9 +232,9 @@ export default function Footer() {
       </svg>
 
       {/* الشريط اللي تحت */}
-      <div className="relative flex flex-col items-center justify-between gap-1 bg-[#2d1358] px-6 py-2 font-body text-[12px] text-white/90 md:h-[30px] md:flex-row md:pl-[48px] md:pr-[62px] md:py-0">
+      <div className="relative flex flex-col items-center justify-between gap-2 bg-[#2d1358] px-6 py-3 text-center font-body text-[12px] text-white/90 sm:flex-row sm:py-2.5 lg:h-[30px] lg:pl-[48px] lg:pr-[62px] lg:py-0">
         <p>{t("rights")}</p>
-        <div className="flex items-center gap-[9px]">
+        <div className="flex flex-wrap items-center justify-center gap-[9px]">
           <a href="#" className="hover:text-[#ffb03a]">
             {t("terms")}
           </a>
