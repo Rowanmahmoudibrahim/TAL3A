@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import Icon from "./Icons";
 import GeoMap, { mapsLink } from "./GeoMap";
 import { SLOT_LABEL, TRANSPORT } from "../lib/planner";
@@ -25,6 +24,16 @@ const TRANSPORT_ICON = {
   taxi: "taxi",
 };
 
+// أرقام عربي
+const digits = (v, locale) =>
+  locale === "ar"
+    ? String(v).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d])
+    : String(v);
+
+// شكل الأزرار (واحد بس بدل ما نكرره 4 مرات)
+const ACTION =
+  "inline-flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl border-2 border-royal-purple px-2 py-2.5 text-center text-sm font-extrabold leading-snug text-royal-purple transition active:scale-95 dark:border-sunny-gold dark:text-sunny-gold sm:rounded-2xl sm:px-3";
+
 export default function PlanResult({
   mode,
   plan,
@@ -38,6 +47,7 @@ export default function PlanResult({
   trip,
 }) {
   const t = useTranslations("Outing.result");
+  const locale = useLocale();
   const { stops, rides, transport, transportCost, places, spare, total } = plan;
 
   const day = mode === "daytrip";
@@ -50,6 +60,10 @@ export default function PlanResult({
 
   const pct = (v) => (total ? (v / total) * 100 : 0);
   const curr = t("currency");
+
+  // الفلوس: عربي "٣٠٠ ج.م" / إنجليزي "EGP 300"
+  const money = (v) =>
+    locale === "ar" ? `${digits(v, locale)} ${curr}` : `${curr} ${v}`;
 
   const getTransportName = (key) => {
     try {
@@ -69,23 +83,21 @@ export default function PlanResult({
 
   return (
     <div className="out-rise mx-auto mt-2 w-full max-w-6xl min-w-0">
-
       {/* Banner */}
       <div className="relative flex flex-col gap-5 overflow-hidden rounded-[24px] bg-gradient-to-br from-royal-purple to-deep-purple p-5 text-cream sm:rounded-[28px] sm:p-7 lg:flex-row lg:items-end lg:justify-between">
-
         <div className="relative z-10 min-w-0">
-          <p className="text-xs font-extrabold tracking-[.25em] text-sunny-gold">
+          <p className="text-xs font-extrabold leading-relaxed tracking-[.25em] text-sunny-gold rtl:tracking-normal">
             {t("badge")}
           </p>
 
-          <h2 className="mt-1 break-words text-2xl font-extrabold text-white sm:text-3xl lg:text-4xl">
+          <h2 className="mt-1 break-words text-2xl font-extrabold leading-relaxed text-white sm:text-3xl lg:text-4xl">
             {title}
           </h2>
 
           <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold sm:text-sm">
             {day && (
               <Pill icon="clock">
-                {t("arrive", { time: stops[0].time })}
+                {t("arrive", { time: digits(stops[0].time, locale) })}
               </Pill>
             )}
 
@@ -99,19 +111,17 @@ export default function PlanResult({
               {getTransportName(transport)}
             </Pill>
 
-            <Pill icon="pin">
-              {t("stopsCount", { count: stops.length })}
-            </Pill>
+            <Pill icon="pin">{t("stopsCount", { count: stops.length })}</Pill>
           </div>
         </div>
 
         <div className="relative z-10 text-start lg:text-end">
-          <small className="block text-sm opacity-80">
+          <small className="block text-sm leading-relaxed opacity-80">
             {mode === "group" ? t("perPerson") : t("yourBudget")}
           </small>
 
-          <b className="block break-words text-4xl font-extrabold text-sunny-gold sm:text-5xl lg:text-6xl">
-            {curr} {total}
+          <b className="block break-words text-4xl font-extrabold leading-tight text-sunny-gold sm:text-5xl lg:text-6xl">
+            {money(total)}
           </b>
         </div>
 
@@ -137,30 +147,28 @@ export default function PlanResult({
           />
         </div>
 
-        <div className="flex flex-wrap gap-x-4 gap-y-3 text-xs text-foreground/70 sm:text-sm">
+        <div className="flex flex-wrap gap-x-4 gap-y-3 text-xs leading-relaxed text-foreground/70 sm:text-sm">
           <Dot c="bg-royal-purple">
-            {t("breakdown.places", { amount: `${curr} ${places}` })}
+            {t("breakdown.places", { amount: money(places) })}
           </Dot>
 
           <Dot c="bg-alex-blue">
-            {t("breakdown.transport", {
-              amount: `${curr} ${transportCost}`,
-            })}
+            {t("breakdown.transport", { amount: money(transportCost) })}
           </Dot>
 
           <Dot c="bg-sunny-gold">
-            {t("breakdown.spare", { amount: `${curr} ${spare}` })}
+            {t("breakdown.spare", { amount: money(spare) })}
           </Dot>
         </div>
 
         {total > budget && (
-          <p className="mt-3 text-xs text-foreground/70 sm:text-sm">
+          <p className="mt-3 text-xs leading-relaxed text-foreground/70 sm:text-sm">
             {t("breakdown.tightBudget")}
           </p>
         )}
 
         {transport !== preferred && (
-          <p className="mt-3 text-xs text-foreground/70 sm:text-sm">
+          <p className="mt-3 text-xs leading-relaxed text-foreground/70 sm:text-sm">
             {t("breakdown.switchedTransport", {
               mode: getTransportName(transport),
             })}
@@ -170,17 +178,15 @@ export default function PlanResult({
 
       {/* Main Content */}
       <div className="mt-4 grid min-w-0 items-stretch gap-4 sm:gap-5 lg:grid-cols-[7fr_5fr]">
-
         {/* Stops */}
         <div className={`${CARD} flex min-w-0 flex-col`}>
-          <h3 className="mb-3 text-lg font-extrabold sm:text-xl">
+          <h3 className="mb-3 text-lg font-extrabold leading-relaxed sm:text-xl">
             {day ? t("stopsTitle.daytrip") : t("stopsTitle.default")}
           </h3>
 
           <ol className="relative flex min-w-0 flex-1 flex-col">
             {stops.map((s, i) => {
-              const edge =
-                day && (s.slot === "arrive" || s.slot === "leave");
+              const edge = day && (s.slot === "arrive" || s.slot === "leave");
 
               return (
                 <li
@@ -188,13 +194,16 @@ export default function PlanResult({
                   style={{ animationDelay: `${i * 0.08}s` }}
                   className={`out-rise grid min-w-0 flex-1 items-center gap-2 py-2 sm:gap-3.5 ${
                     day
-                      ? "grid-cols-[42px_40px_minmax(0,1fr)] sm:grid-cols-[56px_44px_minmax(0,1fr)]"
+                      ? "grid-cols-[48px_40px_minmax(0,1fr)] sm:grid-cols-[60px_44px_minmax(0,1fr)]"
                       : "grid-cols-[40px_minmax(0,1fr)] sm:grid-cols-[44px_minmax(0,1fr)]"
                   }`}
                 >
                   {day && (
-                    <span className="text-xs font-extrabold text-royal-purple dark:text-sunny-gold sm:text-sm">
-                      {s.time}
+                    <span
+                      dir="ltr"
+                      className="text-center text-xs font-extrabold text-royal-purple dark:text-sunny-gold sm:text-sm"
+                    >
+                      {digits(s.time, locale)}
                     </span>
                   )}
 
@@ -204,21 +213,19 @@ export default function PlanResult({
 
                   <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-2xl bg-royal-purple/10 px-2.5 py-3 dark:bg-cream/10 sm:flex-nowrap sm:px-3.5">
                     <div className="min-w-0 flex-1">
-                      <small className="block text-xs font-semibold text-foreground/60">
+                      <small className="block text-xs font-semibold leading-relaxed text-foreground/60">
                         {getSlotName(s.slot)}
                       </small>
 
-                      <b className="block break-words text-sm leading-snug sm:text-base">
+                      <b className="block break-words text-sm leading-relaxed sm:text-base">
                         {s.name}
                       </b>
                     </div>
 
                     <div className="flex shrink-0 items-center gap-2">
                       {!edge && (
-                        <span className="whitespace-nowrap rounded-full bg-white px-2 py-1 text-xs font-extrabold dark:bg-deep-purple sm:px-2.5 sm:text-sm">
-                          {s.cost
-                            ? `${curr} ${s.cost}`
-                            : t("free")}
+                        <span className="whitespace-nowrap rounded-full bg-white px-2 py-1 text-xs font-extrabold leading-relaxed dark:bg-deep-purple sm:px-2.5 sm:text-sm">
+                          {s.cost ? money(s.cost) : t("free")}
                         </span>
                       )}
 
@@ -246,19 +253,17 @@ export default function PlanResult({
 
                 <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-2xl bg-royal-purple/10 px-3 py-3 dark:bg-cream/10 sm:flex-nowrap sm:px-3.5">
                   <div className="min-w-0">
-                    <small className="block text-xs font-semibold text-foreground/60">
+                    <small className="block text-xs font-semibold leading-relaxed text-foreground/60">
                       {t("transportationRow")}
                     </small>
 
-                    <b className="text-sm sm:text-base">
+                    <b className="text-sm leading-relaxed sm:text-base">
                       {getTransportName(transport)}
                     </b>
                   </div>
 
-                  <span className="shrink-0 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-xs font-extrabold dark:bg-deep-purple sm:text-sm">
-                    {transportCost
-                      ? `${curr} ${transportCost}`
-                      : t("free")}
+                  <span className="shrink-0 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-xs font-extrabold leading-relaxed dark:bg-deep-purple sm:text-sm">
+                    {transportCost ? money(transportCost) : t("free")}
                   </span>
                 </div>
               </li>
@@ -268,19 +273,16 @@ export default function PlanResult({
 
         {/* Right Column */}
         <div className="flex min-w-0 flex-col gap-4">
-
           {/* Transportation */}
           <div className={CARD}>
-            <h3 className="text-lg font-extrabold sm:text-xl">
+            <h3 className="text-lg font-extrabold leading-relaxed sm:text-xl">
               {t("gettingAround")}
             </h3>
 
-            <p className="mt-1 text-xs text-foreground/70 sm:text-sm">
+            <p className="mt-1 text-xs leading-relaxed text-foreground/70 sm:text-sm">
               {t("ridesSummary", {
                 ridesCount: t("ridesCount", { count: rides }),
-                cost: transportCost
-                  ? `${curr} ${transportCost}`
-                  : t("free"),
+                cost: transportCost ? money(transportCost) : t("free"),
               })}
             </p>
 
@@ -298,13 +300,13 @@ export default function PlanResult({
                 >
                   <Icon name={TRANSPORT_ICON[key]} size={22} />
 
-                  <span className="text-center break-words">
+                  <span className="break-words text-center leading-relaxed">
                     {getTransportName(key)}
                   </span>
 
-                  <small className="text-center text-[10px] font-semibold opacity-80 sm:text-xs">
+                  <small className="text-center text-[10px] font-semibold leading-relaxed opacity-80 sm:text-xs">
                     {item.fare
-                      ? t("perRide", { fare: `${curr} ${item.fare}` })
+                      ? t("perRide", { fare: money(item.fare) })
                       : t("free")}
                   </small>
                 </button>
@@ -314,7 +316,7 @@ export default function PlanResult({
 
           {/* Map */}
           <div className={`${CARD} flex min-w-0 flex-1 flex-col`}>
-            <h3 className="mb-3 text-lg font-extrabold sm:text-xl">
+            <h3 className="mb-3 text-lg font-extrabold leading-relaxed sm:text-xl">
               {t("onTheMap")}
             </h3>
 
@@ -329,20 +331,20 @@ export default function PlanResult({
               }
               target="_blank"
               rel="noopener noreferrer"
-              className="out-shine mt-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-sunny-gold px-4 py-3 text-sm font-extrabold text-dark-plum transition active:scale-95 sm:w-fit sm:self-start sm:px-5"
+              className="out-shine mt-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-sunny-gold px-4 py-3 text-sm font-extrabold leading-relaxed text-dark-plum transition active:scale-95 sm:w-fit sm:self-start sm:px-5"
             >
               <Icon name="route" size={18} />
               {t("openWholeRoute")}
             </a>
           </div>
 
-          {/* Actions */}
+          {/* Actions: 2 × 2 */}
           <div className={CARD}>
-            <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-3 sm:gap-3">
-                            <button
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+              <button
                 type="button"
                 onClick={() => onSave("draft")}
-                className="inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-royal-purple px-2 py-3 text-sm font-extrabold text-royal-purple transition active:scale-95 dark:border-sunny-gold dark:text-sunny-gold sm:rounded-2xl sm:px-3"
+                className={ACTION}
               >
                 <Icon name="bookmark" size={17} />
                 {t("actions.draft")}
@@ -351,26 +353,18 @@ export default function PlanResult({
               <button
                 type="button"
                 onClick={() => onSave("active")}
-                className="out-shine inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-sunny-gold px-2 py-3 text-sm font-extrabold text-dark-plum transition active:scale-95 sm:rounded-2xl sm:px-3"
+                className="out-shine inline-flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-sunny-gold px-2 py-2.5 text-center text-sm font-extrabold leading-snug text-dark-plum transition active:scale-95 sm:rounded-2xl sm:px-3"
               >
                 <Icon name="route" size={17} />
                 {t("actions.goNow")}
               </button>
 
-              <button
-                type="button"
-                onClick={onShuffle}
-                className="inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-royal-purple px-2 py-3 text-sm font-extrabold text-royal-purple transition active:scale-95 dark:border-sunny-gold dark:text-sunny-gold sm:rounded-2xl sm:px-3"
-              >
+              <button type="button" onClick={onShuffle} className={ACTION}>
                 <Icon name="shuffle" size={17} />
                 {t("actions.shuffle")}
               </button>
 
-              <button
-                type="button"
-                onClick={onEdit}
-                className="inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-royal-purple px-2 py-3 text-sm font-extrabold text-royal-purple transition active:scale-95 dark:border-sunny-gold dark:text-sunny-gold sm:rounded-2xl sm:px-3"
-              >
+              <button type="button" onClick={onEdit} className={ACTION}>
                 <Icon name="pencil" size={17} />
                 {t("actions.edit")}
               </button>
@@ -383,7 +377,7 @@ export default function PlanResult({
 }
 
 const Pill = ({ icon, children }) => (
-  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1">
+  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 leading-relaxed">
     <Icon name={icon} size={15} />
     {children}
   </span>
@@ -399,9 +393,7 @@ const Dot = ({ c, children }) => (
 const Dot2 = ({ gold, children }) => (
   <span
     className={`relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-full sm:h-11 sm:w-11 ${
-      gold
-        ? "bg-sunny-gold text-dark-plum"
-        : "bg-royal-purple text-white"
+      gold ? "bg-sunny-gold text-dark-plum" : "bg-royal-purple text-white"
     }`}
   >
     {children}
