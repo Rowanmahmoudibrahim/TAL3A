@@ -65,9 +65,7 @@ export default function Features() {
               <div className="absolute end-5 top-5 translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-cream/95 px-4 py-1.5 font-body text-xs font-extrabold text-royal-purple shadow-lg backdrop-blur-sm dark:bg-dark-plum/95 dark:text-sunny-gold">
                   {t(`items.${feature.key}.destination`)}
-                  <span aria-hidden="true" className="rtl:-scale-x-100">
-                    ↗
-                  </span>
+                  
                 </span>
               </div>
 

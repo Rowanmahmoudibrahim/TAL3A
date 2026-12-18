@@ -5,32 +5,58 @@ import { createContext, useContext, useEffect, useState } from "react";
 
 const ThemeContext = createContext(null);
 
-export default function ThemeProvider({ children }) {
-  const [theme, setThemeState] = useState("light");
+export default function ThemeProvider({ children, initialTheme = "light" }) {
+  const [theme, setThemeState] = useState(initialTheme);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
-    const initialTheme = savedTheme === "dark" ? "dark" : "light";
+    try {
+      const savedTheme = localStorage.getItem("theme");
+      const cookieTheme = document.cookie
+        .split("; ")
+        .find((item) => item.startsWith("theme="))
+        ?.split("=")[1];
 
-    setThemeState(initialTheme);
-    document.documentElement.classList.toggle(
-      "dark",
-      initialTheme === "dark"
-    );
-  }, []);
+      const currentTheme =
+        savedTheme === "dark" || savedTheme === "light"
+          ? savedTheme
+          : cookieTheme === "dark" || cookieTheme === "light"
+            ? cookieTheme
+            : initialTheme;
+
+      setThemeState(currentTheme);
+      document.documentElement.classList.toggle(
+        "dark",
+        currentTheme === "dark"
+      );
+    } catch (error) {
+      console.error("Error loading theme:", error);
+    }
+
+    setMounted(true);
+  }, [initialTheme]);
 
   const setTheme = (newTheme) => {
-    setThemeState(newTheme);
-    localStorage.setItem("theme", newTheme);
+    if (newTheme !== "dark" && newTheme !== "light") return;
 
-    document.documentElement.classList.toggle(
-      "dark",
-      newTheme === "dark"
-    );
+    setThemeState(newTheme);
+
+    try {
+      localStorage.setItem("theme", newTheme);
+      document.cookie = `theme=${newTheme}; path=/; max-age=31536000; SameSite=Lax`;
+      document.documentElement.classList.toggle(
+        "dark",
+        newTheme === "dark"
+      );
+    } catch (error) {
+      console.error("Error saving theme:", error);
+    }
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, resolvedTheme: theme, setTheme }}>
+    <ThemeContext.Provider
+      value={{ theme, resolvedTheme: theme, setTheme, mounted }}
+    >
       {children}
     </ThemeContext.Provider>
   );

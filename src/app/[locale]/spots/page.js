@@ -4,7 +4,6 @@
 import { spotsData } from "@/data/spotsData";
 import WeatherWidget from "@/components/layout/WeatherWidget";
 import SpotsMap from "@/components/map/SpotsMap";
-import { useTheme } from "@/components/layout/ThemeProvider";
 import { useMemo, useState, useEffect, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -187,7 +186,6 @@ const labels = {
   },
 };
 
-// Format prices according to the selected language
 function money(value, locale = "en") {
   if (value === null || value === undefined || value === "") {
     return "—";
@@ -242,9 +240,25 @@ function isQuickPickItem(spot) {
 export default function SpotsPage() {
   const language = useLocale();
   const tMap = useTranslations("Map");
-  const { resolvedTheme } = useTheme();
 
-  const dark = resolvedTheme === "dark";
+  // Read the root HTML theme class so this page stays in sync with the
+  // theme-init script and ThemeProvider, even during the initial render.
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const syncTheme = () => setDark(root.classList.contains("dark"));
+
+    syncTheme();
+
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    return () => observer.disconnect();
+  }, []);
 
   const [category, setCategory] = useState("All");
   const [quickOnly, setQuickOnly] = useState(false);
@@ -379,22 +393,18 @@ export default function SpotsPage() {
         dark ? "bg-dark-plum text-cream" : "bg-cream text-dark-plum"
       }`}
     >
-      {/* PLACES SECTION */}
-
       <section
         id="places"
         className="mx-auto w-full max-w-7xl px-3 py-8 sm:px-5 sm:py-12 lg:px-8 lg:py-14"
       >
         <div className="mb-7 sm:mb-10">
           <h2
-  aria-label={t.results}
-  className="text-2xl font-black leading-relaxed sm:text-3xl lg:text-4xl xl:text-5xl"
->
-  {t.results}
-</h2>
+            aria-label={t.results}
+            className="text-2xl font-black leading-relaxed sm:text-3xl lg:text-4xl xl:text-5xl"
+          >
+            {t.results}
+          </h2>
         </div>
-
-        {/* Search */}
 
         <input
           type="text"
@@ -410,8 +420,6 @@ export default function SpotsPage() {
               : "border-deep-purple/10 bg-white text-dark-plum placeholder:text-dark-plum/40"
           }`}
         />
-
-        {/* Categories */}
 
         <div className="mb-8 w-full max-w-full min-w-0 overflow-x-auto overflow-y-hidden touch-pan-x scrollbar-hide pb-3 sm:mb-10">
           <div className="flex w-max min-w-full flex-nowrap gap-2.5 px-2 sm:gap-3 sm:px-15">
@@ -437,8 +445,6 @@ export default function SpotsPage() {
             </button>
           </div>
         </div>
-
-        {/* Places Grid */}
 
         {paginatedSpots.length > 0 ? (
           <>
@@ -531,8 +537,6 @@ export default function SpotsPage() {
               })}
             </div>
 
-            {/* Pagination */}
-
             {totalPages > 1 && (
               <div className="mt-8 sm:mt-12 flex flex-wrap items-center justify-center gap-2">
                 {Array.from(
@@ -588,13 +592,9 @@ export default function SpotsPage() {
         )}
       </section>
 
-      {/* WEATHER SECTION */}
-
       <section className="mx-auto w-full max-w-7xl px-3 py-6 sm:px-5 sm:py-8 lg:px-8">
         <WeatherWidget />
       </section>
-
-      {/* ALEXANDRIA MAP SECTION */}
 
       <section
         ref={mapSectionRef}
@@ -646,8 +646,6 @@ export default function SpotsPage() {
           </div>
         </div>
       </section>
-
-      {/* SELECTED SPOT MODAL */}
 
       {selectedSpot && (
         <div
