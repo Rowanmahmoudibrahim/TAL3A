@@ -44,12 +44,26 @@ export default async function LocaleLayout({ children, params }) {
   setRequestLocale(locale);
 
   return (
-   <html
-  lang={locale}
-  dir={locale === "ar" ? "rtl" : "ltr"}
-  data-scroll-behavior="smooth"
-  suppressHydrationWarning
->
+    <html
+      lang={locale}
+      dir={locale === "ar" ? "rtl" : "ltr"}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                var theme = localStorage.getItem("theme");
+                if (theme === "dark") {
+                  document.documentElement.classList.add("dark");
+                }
+              } catch (e) {}
+            `,
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>
           <ThemeProvider>
