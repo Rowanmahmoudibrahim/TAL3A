@@ -1,5 +1,6 @@
 <div align="center">
-<img src="./public/final-logoo.png" alt="TAL3A Logo" width="220" />
+  <img src="./public/final-logoo.png" alt="TAL3A Logo" width="220" />
+
   <h1>💜 TAL3A — Explore Alexandria, Your Way!</h1>
 
   <p>
@@ -7,13 +8,12 @@
     A smart outing planner designed to help you explore Alexandria, Egypt, and make every outing memorable.
   </p>
 
-  <!-- Project Badges -->
   <p>
-    <img src="[https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)" alt="Next.js" />
-    <img src="[https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)" alt="React" />
-    <img src="[https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)" alt="Tailwind CSS" />
-    <img src="[https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)" alt="JavaScript" />
-    <img src="[https://img.shields.io/badge/Leaflet-199900?style=for-the-badge&logo=Leaflet&logoColor=white](https://img.shields.io/badge/Leaflet-199900?style=for-the-badge&logo=Leaflet&logoColor=white)" alt="Leaflet" />
+    <code>Next.js</code> · <code>React</code> · <code>Tailwind CSS</code> · <code>JavaScript</code> · <code>Leaflet</code>
+  </p>
+
+  <p>
+    <strong>[ 🚀 Live Demo ]</strong>(https://your-live-demo-url.vercel.app)
   </p>
 
   <p>
@@ -34,7 +34,7 @@
 
 Whether you're looking for a cozy café, a delicious restaurant, a cultural experience, or a relaxing walk by the sea, **TAL3A** helps you discover places and organize your next adventure according to your preferences and budget.
 
-> **Our goal is simple:** _Make every outing easier to plan and more exciting to experience!_
+> **Our goal is simple:** *Make every outing easier to plan and more exciting to experience!*
 
 ---
 
@@ -53,16 +53,16 @@ Whether you're looking for a cozy café, a delicious restaurant, a cultural expe
 
 ## 🛠️ Technologies Used
 
-| Technology            | Category     | Purpose                                                          |
-| :-------------------- | :----------- | :--------------------------------------------------------------- |
-| **Next.js**           | Framework    | App routing, server-side rendering, and performance optimization |
-| **React.js**          | Library      | Building reusable and interactive UI components                  |
-| **JavaScript (ES6+)** | Language     | Core application logic and state handling                        |
-| **Tailwind CSS**      | Styling      | Modern, utility-first styling and responsive design              |
-| **next-intl**         | Localization | Seamless Arabic & English internationalization (`RTL`/`LTR`)     |
-| **Leaflet**           | Maps         | Interactive maps and location markers across Alexandria          |
-| **Open-Meteo API**    | External API | Real-time weather forecasts for outing planning                  |
-| **Git & GitHub**      | DevOps       | Version control and collaborative team workflow                  |
+| Technology | Category | Purpose |
+| :--- | :--- | :--- |
+| **Next.js** | Framework | App routing, server-side rendering, and performance optimization |
+| **React.js** | Library | Building reusable and interactive UI components |
+| **JavaScript (ES6+)** | Language | Core application logic and state handling |
+| **Tailwind CSS** | Styling | Modern, utility-first styling and responsive design |
+| **next-intl** | Localization | Seamless Arabic & English internationalization (`RTL`/`LTR`) |
+| **Leaflet** | Maps | Interactive maps and location markers across Alexandria |
+| **Open-Meteo API** | External API | Real-time weather forecasts for outing planning |
+| **Git & GitHub** | DevOps | Version control and collaborative team workflow |
 
 ---
 
@@ -73,7 +73,6 @@ Follow these steps to run **TAL3A** locally on your machine.
 ### Prerequisites
 
 Make sure you have the following installed:
-
 - **Node.js** (v18 or higher recommended)
 - **npm**
 - **Git**
@@ -82,5 +81,4 @@ Make sure you have the following installed:
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/Rowanmahmoudibrahim/TAL3A.git
-   ```
+   git clone [https://github.com/Rowanmahmoudibrahim/TAL3A.git](https://github.com/Rowanmahmoudibrahim/TAL3A.git)
