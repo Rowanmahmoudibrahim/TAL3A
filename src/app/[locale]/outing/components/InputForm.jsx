@@ -113,7 +113,7 @@ export default function InputForm({
             className="mt-3 inline-flex items-center gap-2 rounded-xl px-2 py-2 text-sm font-bold text-royal-purple transition hover:bg-royal-purple/10 dark:text-sunny-gold"
           >
             <span className="grid h-7 w-7 place-items-center rounded-full bg-royal-purple/10 text-lg dark:bg-cream/10">
-              +
+              
             </span>
             {t("addPerson")}
           </button>
