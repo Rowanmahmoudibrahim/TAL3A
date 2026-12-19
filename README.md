@@ -1,6 +1,5 @@
 <div align="center">
-  <img src="./final-logoo.png" alt="TAL3A Logo" width="220" />
-
+<img src="./public/final-logoo.png" alt="TAL3A Logo" width="220" />
   <h1>💜 TAL3A — Explore Alexandria, Your Way!</h1>
 
   <p>
@@ -35,7 +34,7 @@
 
 Whether you're looking for a cozy café, a delicious restaurant, a cultural experience, or a relaxing walk by the sea, **TAL3A** helps you discover places and organize your next adventure according to your preferences and budget.
 
-> **Our goal is simple:** *Make every outing easier to plan and more exciting to experience!*
+> **Our goal is simple:** _Make every outing easier to plan and more exciting to experience!_
 
 ---
 
@@ -54,16 +53,16 @@ Whether you're looking for a cozy café, a delicious restaurant, a cultural expe
 
 ## 🛠️ Technologies Used
 
-| Technology | Category | Purpose |
-| :--- | :--- | :--- |
-| **Next.js** | Framework | App routing, server-side rendering, and performance optimization |
-| **React.js** | Library | Building reusable and interactive UI components |
-| **JavaScript (ES6+)** | Language | Core application logic and state handling |
-| **Tailwind CSS** | Styling | Modern, utility-first styling and responsive design |
-| **next-intl** | Localization | Seamless Arabic & English internationalization (`RTL`/`LTR`) |
-| **Leaflet** | Maps | Interactive maps and location markers across Alexandria |
-| **Open-Meteo API** | External API | Real-time weather forecasts for outing planning |
-| **Git & GitHub** | DevOps | Version control and collaborative team workflow |
+| Technology            | Category     | Purpose                                                          |
+| :-------------------- | :----------- | :--------------------------------------------------------------- |
+| **Next.js**           | Framework    | App routing, server-side rendering, and performance optimization |
+| **React.js**          | Library      | Building reusable and interactive UI components                  |
+| **JavaScript (ES6+)** | Language     | Core application logic and state handling                        |
+| **Tailwind CSS**      | Styling      | Modern, utility-first styling and responsive design              |
+| **next-intl**         | Localization | Seamless Arabic & English internationalization (`RTL`/`LTR`)     |
+| **Leaflet**           | Maps         | Interactive maps and location markers across Alexandria          |
+| **Open-Meteo API**    | External API | Real-time weather forecasts for outing planning                  |
+| **Git & GitHub**      | DevOps       | Version control and collaborative team workflow                  |
 
 ---
 
@@ -74,6 +73,7 @@ Follow these steps to run **TAL3A** locally on your machine.
 ### Prerequisites
 
 Make sure you have the following installed:
+
 - **Node.js** (v18 or higher recommended)
 - **npm**
 - **Git**
@@ -83,3 +83,4 @@ Make sure you have the following installed:
 1. **Clone the repository:**
    ```bash
    git clone https://github.com/Rowanmahmoudibrahim/TAL3A.git
+   ```
