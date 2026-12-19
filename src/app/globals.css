@@ -15,6 +15,9 @@
 
   --shadow-card: 0 8px 24px rgba(53, 20, 95, 0.12);
 }
+.dark {
+  color-scheme: dark;
+}
 
 @theme inline {
   --color-background: var(--background);
