@@ -96,27 +96,24 @@ export default function InputForm({
             ))}
           </div>
 
-          {/* Add Person */}
-          <button
-            type="button"
-            onClick={() =>
-              setPeople([
-                ...people,
-                {
-                  name: t("defaultFriend", {
-                    number: people.length + 1,
-                  }),
-                  budget: 300,
-                },
-              ])
-            }
-            className="mt-3 inline-flex items-center gap-2 rounded-xl px-2 py-2 text-sm font-bold text-royal-purple transition hover:bg-royal-purple/10 dark:text-sunny-gold"
-          >
-            <span className="grid h-7 w-7 place-items-center rounded-full bg-royal-purple/10 text-lg dark:bg-cream/10">
-              
-            </span>
-            {t("addPerson")}
-          </button>
+        {/* Add Person */}
+<button
+  type="button"
+  onClick={() =>
+    setPeople([
+      ...people,
+      {
+        name: t("defaultFriend", {
+          number: people.length + 1,
+        }),
+        budget: 300,
+      },
+    ])
+  }
+  className="mt-3 inline-flex items-center gap-2 rounded-xl px-2 py-2 text-sm font-bold text-royal-purple transition hover:bg-royal-purple/10 dark:text-sunny-gold"
+>
+  {t("addPerson")}
+</button>
 
           {/* Lowest Budget */}
           <p className="mt-3 rounded-xl bg-royal-purple/10 p-3 text-xs leading-relaxed dark:bg-cream/10 sm:text-sm">
