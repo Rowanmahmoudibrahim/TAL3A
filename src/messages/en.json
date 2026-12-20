@@ -197,7 +197,7 @@
       "budgetInputLabel": "Budget in EGP",
       "removePerson": "Remove",
       "defaultFriend": "Friend {number}",
-      "addPerson": "Add a person",
+      "addPerson": "+ Add a person",
       "lowestBudget": "The plan runs on the lowest budget: {amount}",
       "soloTitle": "Your budget",
       "dayTitle": "Day budget",
@@ -442,5 +442,17 @@
     "needPhoto": "Add a photo before saving.",
     "storageFull": "Browser storage is full. Delete a memory and try again."
   }
-}
+},
+  "Chatbot": {
+    "title": "TALAA Assistant",
+    "subtitle": "Alexandria Outing Guide",
+    "welcome": "Welcome to TALAA!\nWhere do you want to go today?",
+    "placeholder": "Ask about Alexandria spots…",
+    "open": "Open chat",
+    "close": "Close chat",
+    "send": "Send message",
+    "replyFound": "These places might fit: {names}.",
+    "replyNone": "I couldn’t find a match yet. Try a place, a type like “cafe”, or an area like “Stanley”.",
+    "browse": "Browse all spots"
+  }
 }
