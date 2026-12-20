@@ -95,7 +95,7 @@ function MobilePhotoRow({ photos }) {
         <div
           key={photo.src}
           style={{ animationDelay: photo.enterDelay }}
-          className={`animate-hero-rise relative -ml-5 h-24 w-24 first:ml-0 min-[375px]:h-28 min-[375px]:w-28 ${photo.className}`}
+          className={animate-hero-rise relative -ml-5 h-24 w-24 first:ml-0 min-[375px]:h-28 min-[375px]:w-28 ${photo.className}}
         >
           <div
             style={{ animationDelay: photo.floatDelay }}
@@ -114,7 +114,6 @@ function MobilePhotoRow({ photos }) {
     </div>
   );
 }
-
 export default async function Home({ params }) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -150,7 +149,7 @@ export default async function Home({ params }) {
             <div
               key={photo.src}
               style={{ animationDelay: photo.enterDelay }}
-              className={`animate-hero-rise absolute ${photo.className}`}
+              className={animate-hero-rise absolute ${photo.className}}
             >
               <div
                 style={{ animationDelay: photo.floatDelay }}
@@ -208,8 +207,7 @@ export default async function Home({ params }) {
             >
               {t("letsGo")}
             </Link>
-
-            <a
+ <a
               href="#features"
               className="rounded-xl border-2 border-royal-purple bg-cream/80 px-6 py-3 text-sm font-bold text-royal-purple backdrop-blur-sm transition duration-300 hover:bg-royal-purple hover:text-white sm:px-8 sm:py-4 sm:text-base dark:border-sunny-gold dark:bg-dark-plum/80 dark:text-sunny-gold dark:hover:bg-sunny-gold dark:hover:text-dark-plum"
             >
